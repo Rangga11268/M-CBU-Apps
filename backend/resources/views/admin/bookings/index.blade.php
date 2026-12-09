@@ -21,7 +21,7 @@
                 <a href="{{ route('admin.bookings.index', ['status' => $key, 'q' => $q]) }}" class="btn {{ $status === $key ? 'btn-primary' : 'btn-outline-secondary' }}">{{ $label }}</a>
             @endforeach
         </div>
-        <form method="GET" action="{{ route('admin.bookings.index') }}" class="d-flex gap-1">
+        <form method="GET" action="{{ route('admin.bookings.index') }}" data-realtime-filter class="d-flex gap-1">
             @if($status)
                 <input type="hidden" name="status" value="{{ $status }}">
             @endif

@@ -188,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {},
-                      child: const Text('Lupa kata sandi ?', style: TextStyle(color: AppColors.accent, fontSize: 13)),
+                      child: const Text('Lupa kata sandi ?', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(height: 12),

@@ -1,5 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
+
+void showCsSupportSheet(BuildContext context, {String? bookingCode}) {
+  const waNumber = '6281100001234'; // Dummy WA CS
+  final msg = bookingCode != null ? 'Halo CS M-CBU, saya butuh bantuan untuk kode booking $bookingCode' : 'Halo CS M-CBU Apps, saya butuh bantuan';
+  final waUrl = 'https://wa.me/$waNumber?text=${Uri.encodeComponent(msg)}';
+
+  showModalBottomSheet<void>(
+    context: context,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (ctx) => Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Pusat Bantuan & CS M-CBU', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
+          const SizedBox(height: 10),
+          const Text('Telepon Resmi: 022-7814665', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          const Text('Email: official@mgi-cbu.com', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          const Text('Kantor: Jl. Soekarno-Hatta No.768, Bandung', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: FilledButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: waUrl));
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Link WhatsApp CS (+62 811-0000-1234) disalin')),
+                );
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.success,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: const Icon(Icons.chat_rounded, size: 18),
+              label: const Text('Hubungi WhatsApp CS (Dummy)', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 class BrandBadge extends StatelessWidget {
   const BrandBadge({super.key, required this.brand});

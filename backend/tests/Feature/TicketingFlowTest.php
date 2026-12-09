@@ -33,7 +33,7 @@ class TicketingFlowTest extends TestCase
     {
         $passenger = User::where('email', 'passenger@cbu.test')->firstOrFail();
         $crew = User::where('email', 'crew@cbu.test')->firstOrFail();
-        $schedule = Schedule::with('route.stops')->firstOrFail();
+        $schedule = Schedule::with('route.stops')->where('departure_at', '>', now())->firstOrFail();
         $pickup = $schedule->route->stops->where('stop_type', 'pickup')->firstOrFail();
         $dropoff = $schedule->route->stops->where('stop_type', 'dropoff')->firstOrFail();
 

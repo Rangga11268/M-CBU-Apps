@@ -89,10 +89,15 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       body: pages[safeIndex],
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.14),
-        selectedIndex: safeIndex,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: NavigationBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          indicatorColor: Colors.transparent,
+          selectedIndex: safeIndex,
         onDestinationSelected: _onTabSelected,
         destinations: isCrew
             ? const [
@@ -129,6 +134,7 @@ class _MainShellState extends State<MainShell> {
                   label: 'Profil',
                 ),
               ],
+        ),
       ),
     );
   }

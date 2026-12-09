@@ -35,6 +35,7 @@ class ScheduleController extends Controller
 
         $query = Schedule::with(['bus', 'route'])
             ->where('status', 'scheduled')
+            ->where('departure_at', '>', now())
             ->when($request->filled('origin'), fn ($q) => $q->whereHas('route', fn ($r) => $r->where('origin_city', $request->origin)))
             ->when($request->filled('destination'), fn ($q) => $q->whereHas('route', fn ($r) => $r->where('destination_city', $request->destination)))
             ->when($request->filled('date'), fn ($q) => $q->whereDate('departure_at', $request->date))

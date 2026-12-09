@@ -61,5 +61,19 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/js/tabler.min.js"></script>
+<script>
+document.querySelectorAll('form[data-realtime-filter]').forEach((form) => {
+    let timer;
+    form.querySelectorAll('input[type="text"]').forEach((input) => {
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => form.submit(), 350);
+        });
+    });
+    form.querySelectorAll('select, input[type="date"]').forEach((el) => {
+        el.addEventListener('change', () => form.submit());
+    });
+});
+</script>
 </body>
 </html>

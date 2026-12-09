@@ -15,7 +15,7 @@
 @section('content')
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <form method="GET" action="{{ route('admin.schedules.index') }}" class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="GET" action="{{ route('admin.schedules.index') }}" data-realtime-filter class="d-flex flex-wrap gap-2 align-items-center">
             <select name="brand" class="form-select form-select" style="width: 100px;">
                 <option value="">PO</option>
                 <option value="MGI" @selected($brand === 'MGI')>MGI</option>

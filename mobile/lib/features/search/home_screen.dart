@@ -154,10 +154,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                              child: const Icon(Icons.support_agent, color: AppColors.primary, size: 20),
+                            InkWell(
+                              onTap: () => showCsSupportSheet(context),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                                child: const Icon(Icons.support_agent, color: AppColors.primary, size: 20),
+                              ),
                             ),
                           ],
                         ),
@@ -302,19 +306,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             children: [1, 2, 3, 4].map((count) {
                               final active = _passengerCount == count;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text('$count Kursi'),
-                                  selected: active,
-                                  selectedColor: AppColors.primary,
-                                  checkmarkColor: Colors.white,
-                                  labelStyle: TextStyle(
-                                    color: active ? Colors.white : AppColors.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(right: count < 4 ? 8 : 0),
+                                  child: ChoiceChip(
+                                    label: Center(child: Text('$count Kursi')),
+                                    selected: active,
+                                    selectedColor: AppColors.primary,
+                                    checkmarkColor: Colors.white,
+                                    showCheckmark: false,
+                                    labelStyle: TextStyle(
+                                      color: active ? Colors.white : AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
+                                    onSelected: (_) => setState(() => _passengerCount = count),
                                   ),
-                                  onSelected: (_) => setState(() => _passengerCount = count),
                                 ),
                               );
                             }).toList(),
@@ -417,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Ketentuan Bagasi M-CBU', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800, fontSize: 14)),
+                                Text('Ketentuan Bagasi M-CBU', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
                                 SizedBox(height: 4),
                                 Text(
                                   'Maksimal 20 kg per penumpang untuk rute AKAP & AKDP.',

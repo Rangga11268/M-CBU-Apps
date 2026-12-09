@@ -63,15 +63,21 @@
                         <span class="nav-link-title">Laporan</span>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                    <a class="nav-link py-2" href="{{ route('admin.profile.edit') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-user-cog"></i></span>
+                        <span class="nav-link-title">Profil Admin</span>
+                    </a>
+                </li>
             </ul>
 
             <div class="mt-auto p-3 border-top border-white border-opacity-10">
                 <div class="rounded-2 p-2 mb-3" style="background: rgba(255,255,255,0.08);">
-                    <div class="d-flex align-items-center gap-2 text-white small fw-semibold">
+                    <div class="d-flex align-items-center gap-2 text-white fw-semibold">
                         <span class="status-dot status-dot-animated bg-success"></span>
                         API v1 Aktif
                     </div>
-                    <div class="text-white-50" style="font-size: 0.72rem;">{{ auth()->user()->name ?? 'Admin MGI-CBU' }}</div>
+                    <div class="text-white-50 mt-1">{{ auth()->user()->name ?? 'Admin MGI-CBU' }}</div>
                 </div>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

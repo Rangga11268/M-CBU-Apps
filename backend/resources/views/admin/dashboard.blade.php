@@ -96,13 +96,23 @@
             </thead>
             <tbody>
                 @forelse($recentBookings as $booking)
+                    @php
+                        $bookingStatusMap = [
+                            'pending_payment' => ['Pending', 'bg-amber-lt'],
+                            'paid' => ['Lunas', 'bg-green-lt'],
+                            'checked_in' => ['Checked-in', 'bg-blue-lt'],
+                            'expired' => ['Expired', 'bg-secondary-lt'],
+                            'cancelled' => ['Dibatalkan', 'bg-red-lt'],
+                        ];
+                        [$stLabel, $stBadge] = $bookingStatusMap[$booking->status] ?? [$booking->status, 'bg-secondary-lt'];
+                    @endphp
                     <tr>
                         <td class="fw-bold">{{ $booking->booking_code }}</td>
                         <td>{{ $booking->user->name ?? '-' }}</td>
                         <td>{{ $booking->schedule->route->origin_city ?? '' }} → {{ $booking->schedule->route->destination_city ?? '' }}</td>
                         <td>{{ $booking->seats->pluck('seat_number')->implode(', ') }}</td>
                         <td>Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</td>
-                        <td><span class="badge bg-blue-lt">{{ $booking->status }}</span></td>
+                        <td><span class="badge {{ $stBadge }}">{{ $stLabel }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>

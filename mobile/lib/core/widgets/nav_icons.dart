@@ -33,7 +33,7 @@ class _NavIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final primary = active ? AppColors.primary : AppColors.textSecondary;
-    final accent = active ? AppColors.accent : AppColors.textSecondary.withValues(alpha: 0.35);
+    final accent = active ? AppColors.primary.withValues(alpha: 0.16) : Colors.transparent;
     final stroke = Paint()
       ..color = primary
       ..style = PaintingStyle.stroke

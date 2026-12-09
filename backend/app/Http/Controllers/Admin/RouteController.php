@@ -29,7 +29,10 @@ class RouteController extends Controller
 
     public function create(): View
     {
-        return view('admin.routes.create');
+        $cities = $this->citySuggestions();
+        $stops = $this->stopSuggestions();
+
+        return view('admin.routes.create', compact('cities', 'stops'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -53,8 +56,10 @@ class RouteController extends Controller
     public function edit(Route $route): View
     {
         $route->load(['stops' => fn ($query) => $query->orderBy('sequence_order')]);
+        $cities = $this->citySuggestions();
+        $stops = $this->stopSuggestions();
 
-        return view('admin.routes.edit', compact('route'));
+        return view('admin.routes.edit', compact('route', 'cities', 'stops'));
     }
 
     public function update(Request $request, Route $route): RedirectResponse
@@ -94,6 +99,35 @@ class RouteController extends Controller
         $route->delete();
 
         return back()->with('success', 'Rute berhasil dihapus.');
+    }
+
+    private function citySuggestions(): array
+    {
+        $defaults = [
+            'Bandung', 'Bogor', 'Cileungsi', 'Depok', 'Cibinong',
+            'Leuwiliang', 'Sukabumi', 'Garut', 'Pelabuhan Ratu', 'Sumber',
+            'Cikarang', 'Sumedang', 'Bekasi', 'Kampung Rambutan', 'Wado',
+        ];
+
+        $existing = Route::query()
+            ->select('origin_city', 'destination_city')
+            ->get()
+            ->flatMap(fn ($r) => [$r->origin_city, $r->destination_city])
+            ->all();
+
+        $cities = array_unique(array_merge($defaults, $existing));
+        sort($cities);
+
+        return array_values($cities);
+    }
+
+    private function stopSuggestions(): array
+    {
+        return RouteStop::query()
+            ->distinct()
+            ->orderBy('stop_name')
+            ->pluck('stop_name')
+            ->all();
     }
 
     private function validateRoute(Request $request): array

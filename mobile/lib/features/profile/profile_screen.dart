@@ -2,11 +2,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/auth/auth_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mcbu_app_bar.dart';
+import 'profile_subpages.dart';
+import 'voucher_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.onLogout});
 
   final VoidCallback onLogout;
+
+  void _showInfoSheet(BuildContext context, String title, String content) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
+            const SizedBox(height: 10),
+            Text(content, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                child: const Text('Tutup'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,27 +156,22 @@ class ProfileScreen extends StatelessWidget {
               if (!isCrew) ...[
                 Material(
                   color: AppColors.surface,
-                  child: const Column(
+                  child: Column(
                     children: [
                       ListTile(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        leading: Icon(Icons.group_rounded, color: AppColors.primary, size: 22),
-                        title: Text('Data Penumpang Tersimpan', style: TextStyle(fontWeight: FontWeight.w600)),
-                        trailing: Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SavedPassengersScreen())),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                        leading: const Icon(Icons.group_rounded, color: AppColors.primary, size: 22),
+                        title: const Text('Data Penumpang Tersimpan', style: TextStyle(fontWeight: FontWeight.w600)),
+                        trailing: const Icon(Icons.chevron_right),
                       ),
-                      Divider(height: 1),
+                      const Divider(height: 1),
                       ListTile(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        leading: Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 22),
-                        title: Text('Riwayat Transaksi', style: TextStyle(fontWeight: FontWeight.w600)),
-                        trailing: Icon(Icons.chevron_right),
-                      ),
-                      Divider(height: 1),
-                      ListTile(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        leading: Icon(Icons.local_offer_rounded, color: AppColors.primary, size: 22),
-                        title: Text('Voucher & Promo Saya', style: TextStyle(fontWeight: FontWeight.w600)),
-                        trailing: Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VoucherScreen())),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                        leading: const Icon(Icons.local_offer_rounded, color: AppColors.primary, size: 22),
+                        title: const Text('Voucher & Promo Saya', style: TextStyle(fontWeight: FontWeight.w600)),
+                        trailing: const Icon(Icons.chevron_right),
                       ),
                     ],
                   ),
@@ -158,32 +184,28 @@ class ProfileScreen extends StatelessWidget {
                 color: AppColors.surface,
                 child: Column(
                   children: [
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      leading: Icon(Icons.person_rounded, color: AppColors.primary, size: 22),
-                      title: Text('Pengaturan Akun', style: TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: Icon(Icons.chevron_right),
+                    ListTile(
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                      leading: const Icon(Icons.person_rounded, color: AppColors.primary, size: 22),
+                      title: const Text('Pengaturan Akun', style: TextStyle(fontWeight: FontWeight.w600)),
+                      trailing: const Icon(Icons.chevron_right),
                     ),
                     const Divider(height: 1),
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      leading: Icon(Icons.lock_rounded, color: AppColors.primary, size: 22),
-                      title: Text('Keamanan', style: TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: Icon(Icons.chevron_right),
+                    ListTile(
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutScreen())),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                      leading: const Icon(Icons.info_rounded, color: AppColors.primary, size: 22),
+                      title: const Text('Tentang M-CBU Apps', style: TextStyle(fontWeight: FontWeight.w600)),
+                      trailing: const Icon(Icons.chevron_right),
                     ),
                     const Divider(height: 1),
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      leading: Icon(Icons.info_rounded, color: AppColors.primary, size: 22),
-                      title: Text('Tentang M-CBU Apps', style: TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: Icon(Icons.chevron_right),
-                    ),
-                    const Divider(height: 1),
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      leading: Icon(Icons.support_agent_rounded, color: AppColors.primary, size: 22),
-                      title: Text('Pusat Bantuan', style: TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: Icon(Icons.chevron_right),
+                    ListTile(
+                      onTap: () => showCsSupportSheet(context),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                      leading: const Icon(Icons.support_agent_rounded, color: AppColors.primary, size: 22),
+                      title: const Text('Pusat Bantuan', style: TextStyle(fontWeight: FontWeight.w600)),
+                      trailing: const Icon(Icons.chevron_right),
                     ),
                     const Divider(height: 1),
                     ListTile(

@@ -8,10 +8,12 @@ class SeatSelectionScreen extends StatefulWidget {
     super.key,
     required this.routeTitle,
     required this.maxSeats,
+    this.busClass = 'AC Bisnis 2-2',
   });
 
   final String routeTitle;
   final int maxSeats;
+  final String busClass;
 
   @override
   State<SeatSelectionScreen> createState() => _SeatSelectionScreenState();
@@ -62,21 +64,26 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(20),
-              itemCount: 8,
+              itemCount: widget.busClass.contains('2-3') ? 11 : 10,
               itemBuilder: (context, rowIdx) {
                 final row = rowIdx + 1;
+                final is23 = widget.busClass.contains('2-3');
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       TopDownSeatWidget(seatNumber: '${row}A', state: _stateFor('${row}A'), onTap: () => _toggleSeat('${row}A')),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       TopDownSeatWidget(seatNumber: '${row}B', state: _stateFor('${row}B'), onTap: () => _toggleSeat('${row}B')),
-                      const SizedBox(width: 36),
+                      SizedBox(width: is23 ? 20 : 36),
                       TopDownSeatWidget(seatNumber: '${row}C', state: _stateFor('${row}C'), onTap: () => _toggleSeat('${row}C')),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       TopDownSeatWidget(seatNumber: '${row}D', state: _stateFor('${row}D'), onTap: () => _toggleSeat('${row}D')),
+                      if (is23) ...[
+                        const SizedBox(width: 6),
+                        TopDownSeatWidget(seatNumber: '${row}E', state: _stateFor('${row}E'), onTap: () => _toggleSeat('${row}E')),
+                      ],
                     ],
                   ),
                 );

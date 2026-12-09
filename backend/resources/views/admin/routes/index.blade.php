@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <form method="GET" action="{{ route('admin.routes.index') }}" class="d-flex gap-2 align-items-center">
+        <form method="GET" action="{{ route('admin.routes.index') }}" data-realtime-filter class="d-flex gap-2 align-items-center">
             <input type="text" name="q" value="{{ $q }}" class="form-control form-control" placeholder="Cari kota asal atau tujuan..." style="width: 240px;">
             <button type="submit" class="btn btn-primary">Cari</button>
             @if($q)

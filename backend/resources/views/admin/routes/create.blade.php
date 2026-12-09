@@ -15,11 +15,11 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-5">
                         <label class="form-label">Kota Asal</label>
-                        <input type="text" name="origin_city" value="{{ old('origin_city') }}" class="form-control" placeholder="Bandung" required>
+                        <input type="text" name="origin_city" list="city-suggestions" value="{{ old('origin_city') }}" class="form-control" placeholder="Bandung" autocomplete="off" required>
                     </div>
                     <div class="col-md-5">
                         <label class="form-label">Kota Tujuan</label>
-                        <input type="text" name="destination_city" value="{{ old('destination_city') }}" class="form-control" placeholder="Bogor" required>
+                        <input type="text" name="destination_city" list="city-suggestions" value="{{ old('destination_city') }}" class="form-control" placeholder="Bogor" autocomplete="off" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Durasi (mnt)</label>
@@ -35,7 +35,7 @@
                         </div>
                         <div id="pickup-list" class="d-flex flex-column gap-2">
                             <div class="input-group">
-                                <input type="text" name="pickup_stops[]" class="form-control" placeholder="Term. Leuwipanjang" required>
+                                <input type="text" name="pickup_stops[]" list="stop-suggestions" class="form-control" placeholder="Term. Leuwipanjang" autocomplete="off" required>
                                 <button type="button" class="btn btn-outline-danger" onclick="removeStopRow(this)">&times;</button>
                             </div>
                         </div>
@@ -48,7 +48,7 @@
                         </div>
                         <div id="dropoff-list" class="d-flex flex-column gap-2">
                             <div class="input-group">
-                                <input type="text" name="dropoff_stops[]" class="form-control" placeholder="Term. Baranangsiang" required>
+                                <input type="text" name="dropoff_stops[]" list="stop-suggestions" class="form-control" placeholder="Term. Baranangsiang" autocomplete="off" required>
                                 <button type="button" class="btn btn-outline-danger" onclick="removeStopRow(this)">&times;</button>
                             </div>
                         </div>
@@ -64,12 +64,24 @@
     </div>
 </div>
 
+<datalist id="city-suggestions">
+    @foreach($cities as $city)
+        <option value="{{ $city }}">
+    @endforeach
+</datalist>
+
+<datalist id="stop-suggestions">
+    @foreach($stops as $stop)
+        <option value="{{ $stop }}">
+    @endforeach
+</datalist>
+
 <script>
 function addStopRow(containerId, inputName, placeholder) {
     const container = document.getElementById(containerId);
     const row = document.createElement('div');
     row.className = 'input-group';
-    row.innerHTML = `<input type="text" name="${inputName}" class="form-control" placeholder="${placeholder}" required>
+    row.innerHTML = `<input type="text" name="${inputName}" list="stop-suggestions" class="form-control" placeholder="${placeholder}" autocomplete="off" required>
         <button type="button" class="btn btn-outline-danger" onclick="removeStopRow(this)">&times;</button>`;
     container.appendChild(row);
 }
@@ -80,5 +92,25 @@ function removeStopRow(btn) {
         btn.closest('.input-group').remove();
     }
 }
+
+const corridorDurations = {
+    'bandung|bogor': 180, 'bandung|cileungsi': 165, 'bandung|depok': 180,
+    'bandung|cibinong': 170, 'bandung|leuwiliang': 210, 'bandung|sukabumi': 180,
+    'garut|bogor': 240, 'pelabuhan ratu|bogor': 240, 'pelabuhan ratu|sukabumi': 120,
+    'sumber|cikarang': 210, 'sumedang|bekasi': 180, 'sumedang|cikarang': 150,
+    'sumedang|kampung rambutan': 210, 'wado|bekasi': 240, 'wado|kampung rambutan': 270,
+};
+
+function autoFillDuration() {
+    const origin = (document.querySelector('[name="origin_city"]').value || '').trim().toLowerCase();
+    const dest = (document.querySelector('[name="destination_city"]').value || '').trim().toLowerCase();
+    const minutes = corridorDurations[`${origin}|${dest}`] || corridorDurations[`${dest}|${origin}`];
+    if (minutes) {
+        document.querySelector('[name="estimated_duration_minutes"]').value = minutes;
+    }
+}
+
+document.querySelector('[name="origin_city"]').addEventListener('change', autoFillDuration);
+document.querySelector('[name="destination_city"]').addEventListener('change', autoFillDuration);
 </script>
 @endsection

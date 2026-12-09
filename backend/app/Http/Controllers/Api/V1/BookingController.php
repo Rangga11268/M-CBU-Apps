@@ -46,6 +46,12 @@ class BookingController extends Controller
         return DB::transaction(function () use ($request, $validated, $seatNumbers) {
             $schedule = Schedule::with('bus')->where('id', $validated['schedule_id'])->lockForUpdate()->firstOrFail();
 
+            if ($schedule->departure_at->isPast() || $schedule->status !== 'scheduled') {
+                return response()->json([
+                    'message' => 'Bus sudah berangkat atau jadwal tidak tersedia.',
+                ], 422);
+            }
+
             $alreadyTaken = BookingSeat::where('schedule_id', $schedule->id)
                 ->whereIn('seat_number', $seatNumbers)
                 ->whereHas('booking', function ($q) {
