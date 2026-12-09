@@ -42,11 +42,16 @@
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
                     <thead>
-                        <tr><th>Rute</th><th>Armada</th><th>Berangkat</th><th>Harga</th><th>Status</th></tr>
+                        <tr><th>PO</th><th>Rute</th><th>Armada</th><th>Berangkat</th><th>Harga</th><th>Status</th></tr>
                     </thead>
                     <tbody>
                         @foreach($schedules as $s)
                             <tr>
+                                <td>
+                                    <span class="badge {{ $s->bus->operator_brand === 'MGI' ? 'bg-primary text-white' : 'bg-success text-white' }}">
+                                        {{ $s->bus->operator_brand }}
+                                    </span>
+                                </td>
                                 <td class="fw-bold">{{ $s->route->origin_city }} → {{ $s->route->destination_city }}</td>
                                 <td>{{ $s->bus->fleet_code }}</td>
                                 <td>{{ $s->departure_at->format('d M Y H:i') }}</td>

@@ -66,7 +66,7 @@
                             <tr>
                                 <td class="fw-bold">{{ $s->departure_at->format('H:i') }}</td>
                                 <td>{{ $s->route->origin_city }} → {{ $s->route->destination_city }}</td>
-                                <td><span class="badge bg-azure-lt">{{ $s->bus->fleet_code }}</span></td>
+                                <td><span class="badge {{ $s->bus->operator_brand === 'MGI' ? 'bg-primary text-white' : 'bg-success text-white' }} me-1">{{ $s->bus->operator_brand }}</span>{{ $s->bus->fleet_code }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="3" class="text-center text-muted py-3">Tidak ada jadwal.</td></tr>

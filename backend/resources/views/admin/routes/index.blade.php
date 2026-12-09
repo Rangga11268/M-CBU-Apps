@@ -38,11 +38,21 @@
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
                     <thead>
-                        <tr><th>Asal</th><th>Tujuan</th><th>Durasi</th><th>Titik Naik / Turun</th><th>Aksi</th></tr>
+                        <tr><th>PO</th><th>Asal</th><th>Tujuan</th><th>Durasi</th><th>Titik Naik / Turun</th><th>Aksi</th></tr>
                     </thead>
                     <tbody>
                         @foreach($routes as $route)
+                            @php
+                                $brands = $route->schedules->pluck('bus.operator_brand')->filter()->unique();
+                            @endphp
                             <tr>
+                                <td>
+                                    @forelse($brands as $brand)
+                                        <span class="badge {{ $brand === 'MGI' ? 'bg-primary text-white' : 'bg-success text-white' }}">{{ $brand }}</span>
+                                    @empty
+                                        <span class="badge bg-secondary-lt">-</span>
+                                    @endforelse
+                                </td>
                                 <td class="fw-bold">{{ $route->origin_city }}</td>
                                 <td class="fw-bold">{{ $route->destination_city }}</td>
                                 <td>{{ $route->estimated_duration_minutes }} mnt</td>
