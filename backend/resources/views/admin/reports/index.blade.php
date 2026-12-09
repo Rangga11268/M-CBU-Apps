@@ -46,10 +46,30 @@
     </div>
 </div>
 
-<div class="card mb-4">
-    <div class="card-header"><h3 class="card-title">Grafik Pendapatan per Rute</h3></div>
-    <div class="card-body">
-        <div id="chart-revenue-route" style="min-height: 260px;"></div>
+<div class="row row-deck row-cards mb-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Grafik Pendapatan per Rute</h3></div>
+            <div class="card-body">
+                <div id="chart-revenue-route" style="min-height: 260px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Distribusi Status Transaksi</h3></div>
+            <div class="card-body">
+                <div id="chart-report-status" style="min-height: 240px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Metode Pembayaran</h3></div>
+            <div class="card-body">
+                <div id="chart-payment-method" style="min-height: 240px;"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -88,6 +108,26 @@ document.addEventListener("DOMContentLoaded", function () {
         colors: ['#0D3B8E'],
         plotOptions: { bar: { borderRadius: 6, columnWidth: '45%' } },
         dataLabels: { enabled: false }
+    }).render();
+
+    const statusLabels = @json($byStatus->keys()->values());
+    const statusValues = @json($byStatus->values()->map(fn($v) => (int) $v)->values());
+    new ApexCharts(document.getElementById('chart-report-status'), {
+        chart: { type: 'donut', height: 240 },
+        series: statusValues.length ? statusValues : [1],
+        labels: statusLabels.length ? statusLabels : ['Kosong'],
+        colors: ['#0D3B8E', '#16A34A', '#F6B922', '#94A3B8'],
+        legend: { position: 'bottom' }
+    }).render();
+
+    const payLabels = @json($byPaymentMethod->keys()->map(fn($k) => strtoupper($k))->values());
+    const payValues = @json($byPaymentMethod->values()->map(fn($v) => (int) $v)->values());
+    new ApexCharts(document.getElementById('chart-payment-method'), {
+        chart: { type: 'pie', height: 240 },
+        series: payValues.length ? payValues : [1],
+        labels: payLabels.length ? payLabels : ['Kosong'],
+        colors: ['#F6B922', '#0D3B8E', '#0EA5E9', '#16A34A'],
+        legend: { position: 'bottom' }
     }).render();
 });
 </script>

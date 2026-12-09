@@ -4,42 +4,28 @@
 
 @section('content')
 <div class="row row-deck row-cards mb-4">
-    <div class="col-sm-6 col-lg-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="subheader">Total Armada</div>
-                <div class="h1 mb-0">{{ $stats['buses'] }}</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Armada</div><div class="h1 mb-0">{{ $stats['buses'] }}</div></div></div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="subheader">Total Rute Aktif</div>
-                <div class="h1 mb-0">{{ $stats['routes'] }}</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Rute Aktif</div><div class="h1 mb-0">{{ $stats['routes'] }}</div></div></div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="subheader">Jadwal Hari Ini</div>
-                <div class="h1 mb-0">{{ $stats['today_schedules'] }}</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Jadwal Hari Ini</div><div class="h1 mb-0">{{ $stats['today_schedules'] }}</div></div></div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="subheader">Pendapatan Lunas</div>
-                <div class="h1 mb-0">Rp{{ number_format($stats['paid_revenue'], 0, ',', '.') }}</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Kursi Terjual</div><div class="h1 mb-0">{{ $stats['total_seats_sold'] }}</div></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Sudah Check-in</div><div class="h1 mb-0">{{ $stats['checked_in_count'] }}</div></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card"><div class="card-body"><div class="subheader">Pendapatan</div><div class="h2 mb-0">Rp{{ number_format($stats['paid_revenue'], 0, ',', '.') }}</div></div></div>
     </div>
 </div>
 
 <div class="row row-deck row-cards mb-4">
-    <div class="col-lg-5">
+    <div class="col-lg-4">
         <div class="card">
             <div class="card-header"><h3 class="card-title">Ringkasan Status Tiket</h3></div>
             <div class="card-body">
@@ -47,18 +33,33 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-7">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Rute Terlaris</h3></div>
+            <div class="list-group list-group-flush">
+                @forelse($topRoutes as $tr)
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ $tr->origin_city }} → {{ $tr->destination_city }}</span>
+                        <span class="badge bg-blue-lt">{{ $tr->orders }} tiket</span>
+                    </div>
+                @empty
+                    <div class="list-group-item text-muted text-center py-4">Belum ada data.</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">Jadwal Keberangkatan Hari Ini</h3>
+                <h3 class="card-title">Jadwal Hari Ini</h3>
                 <div class="card-actions">
-                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-sm btn-amber">Kelola Jadwal</a>
+                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-sm btn-amber">Kelola</a>
                 </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
                     <thead>
-                        <tr><th>Jam</th><th>Rute</th><th>Armada</th><th>Harga</th></tr>
+                        <tr><th>Jam</th><th>Rute</th><th>Bus</th></tr>
                     </thead>
                     <tbody>
                         @forelse($todaySchedules as $s)
@@ -66,10 +67,9 @@
                                 <td class="fw-bold">{{ $s->departure_at->format('H:i') }}</td>
                                 <td>{{ $s->route->origin_city }} → {{ $s->route->destination_city }}</td>
                                 <td><span class="badge bg-azure-lt">{{ $s->bus->fleet_code }}</span></td>
-                                <td>Rp{{ number_format($s->price, 0, ',', '.') }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="text-center text-muted py-3">Tidak ada jadwal hari ini.</td></tr>
+                            <tr><td colspan="3" class="text-center text-muted py-3">Tidak ada jadwal.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

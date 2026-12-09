@@ -39,7 +39,7 @@ class TicketingFlowTest extends TestCase
 
         $token = $passenger->createToken('test')->plainTextToken;
 
-        // 1. Booking seat 1A succeeds
+        // 1. Booking seat 9A succeeds
         $bookingRes = $this->withToken($token)->postJson('/api/v1/bookings', [
             'schedule_id' => $schedule->id,
             'pickup_stop_id' => $pickup->id,
@@ -47,7 +47,7 @@ class TicketingFlowTest extends TestCase
             'payment_method' => 'qris',
             'seats' => [
                 [
-                    'seat_number' => '1A',
+                    'seat_number' => '9A',
                     'passenger_name' => 'Budi Santoso',
                     'passenger_phone' => '081234567890',
                     'passenger_gender' => 'L',
@@ -59,14 +59,14 @@ class TicketingFlowTest extends TestCase
         $bookingCode = $bookingRes->json('data.booking_code');
         $qrToken = $bookingRes->json('data.qr_token');
 
-        // 2. Second booking on same seat 1A is rejected (409 Conflict)
+        // 2. Second booking on same seat 9A is rejected (409 Conflict)
         $this->withToken($token)->postJson('/api/v1/bookings', [
             'schedule_id' => $schedule->id,
             'pickup_stop_id' => $pickup->id,
             'dropoff_stop_id' => $dropoff->id,
             'seats' => [
                 [
-                    'seat_number' => '1A',
+                    'seat_number' => '9A',
                     'passenger_name' => 'Orang Lain',
                     'passenger_phone' => '081200000000',
                     'passenger_gender' => 'P',

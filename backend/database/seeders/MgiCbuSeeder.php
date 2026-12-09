@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Booking;
+use App\Models\BookingSeat;
 use App\Models\Bus;
+use App\Models\Payment;
 use App\Models\Route;
 use App\Models\RouteStop;
 use App\Models\Schedule;
@@ -160,6 +163,53 @@ class MgiCbuSeeder extends Seeder
                         ]
                     );
                 }
+        }
+        }
+
+        // Sample bookings for demo dashboard & reports
+        if (Booking::count() === 0) {
+            $passenger = User::where('email', 'passenger@cbu.test')->first();
+            $schedules = Schedule::with('route.stops')->limit(4)->get();
+            $statuses = ['paid', 'checked_in', 'pending_payment', 'paid'];
+
+            foreach ($schedules as $idx => $sch) {
+                $pickup = $sch->route->stops->where('stop_type', 'pickup')->first();
+                $dropoff = $sch->route->stops->where('stop_type', 'dropoff')->first();
+                if (! $passenger || ! $pickup || ! $dropoff) {
+                    continue;
+                }
+
+                $code = 'CBU-' . now()->format('Ymd') . '-DM0' . ($idx + 1);
+                $status = $statuses[$idx] ?? 'paid';
+                $booking = Booking::create([
+                    'booking_code' => $code,
+                    'user_id' => $passenger->id,
+                    'schedule_id' => $sch->id,
+                    'pickup_stop_id' => $pickup->id,
+                    'dropoff_stop_id' => $dropoff->id,
+                    'total_amount' => $sch->price,
+                    'status' => $status,
+                    'locked_until' => $status === 'pending_payment' ? now()->addMinutes(15) : null,
+                    'qr_token' => hash('sha256', $code),
+                ]);
+
+                BookingSeat::create([
+                    'booking_id' => $booking->id,
+                    'schedule_id' => $sch->id,
+                    'seat_number' => ($idx + 1) . 'A',
+                    'passenger_name' => $passenger->name,
+                    'passenger_phone' => $passenger->phone ?? '081234567890',
+                    'passenger_gender' => $idx % 2 === 0 ? 'L' : 'P',
+                ]);
+
+                Payment::create([
+                    'booking_id' => $booking->id,
+                    'gateway_reference' => 'SIM-DEMO-' . ($idx + 1),
+                    'payment_method' => 'qris',
+                    'amount' => $sch->price,
+                    'status' => in_array($status, ['paid', 'checked_in']) ? 'settlement' : 'pending',
+                    'paid_at' => in_array($status, ['paid', 'checked_in']) ? now() : null,
+                ]);
             }
         }
     }
