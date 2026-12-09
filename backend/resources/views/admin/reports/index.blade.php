@@ -46,8 +46,15 @@
     </div>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header"><h3 class="card-title">Grafik Pendapatan per Rute</h3></div>
+    <div class="card-body">
+        <div id="chart-revenue-route" style="min-height: 260px;"></div>
+    </div>
+</div>
+
 <div class="card">
-    <div class="card-header"><h3 class="card-title">Pendapatan per Rute</h3></div>
+    <div class="card-header"><h3 class="card-title">Rincian Pendapatan per Rute</h3></div>
     <div class="table-responsive">
         <table class="table table-vcenter card-table">
             <thead>
@@ -67,4 +74,21 @@
         </table>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const labels = @json($byRoute->map(fn($r) => $r->origin_city . ' → ' . $r->destination_city)->values());
+    const revenues = @json($byRoute->pluck('revenue')->map(fn($v) => (int) $v)->values());
+
+    new ApexCharts(document.getElementById('chart-revenue-route'), {
+        chart: { type: 'bar', height: 260, toolbar: { show: false } },
+        series: [{ name: 'Pendapatan (Rp)', data: revenues.length ? revenues : [0] }],
+        xaxis: { categories: labels.length ? labels : ['Belum ada data'] },
+        colors: ['#0D3B8E'],
+        plotOptions: { bar: { borderRadius: 6, columnWidth: '45%' } },
+        dataLabels: { enabled: false }
+    }).render();
+});
+</script>
 @endsection

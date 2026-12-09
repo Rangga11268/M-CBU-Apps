@@ -38,6 +38,46 @@
     </div>
 </div>
 
+<div class="row row-deck row-cards mb-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Ringkasan Status Tiket</h3></div>
+            <div class="card-body">
+                <div id="chart-status" style="min-height: 220px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Jadwal Keberangkatan Hari Ini</h3>
+                <div class="card-actions">
+                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-sm btn-amber">Kelola Jadwal</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr><th>Jam</th><th>Rute</th><th>Armada</th><th>Harga</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($todaySchedules as $s)
+                            <tr>
+                                <td class="fw-bold">{{ $s->departure_at->format('H:i') }}</td>
+                                <td>{{ $s->route->origin_city }} → {{ $s->route->destination_city }}</td>
+                                <td><span class="badge bg-azure-lt">{{ $s->bus->fleet_code }}</span></td>
+                                <td>Rp{{ number_format($s->price, 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="text-center text-muted py-3">Tidak ada jadwal hari ini.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
         <h3 class="card-title">Transaksi Terbaru</h3>
@@ -71,4 +111,22 @@
         </table>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    new ApexCharts(document.getElementById('chart-status'), {
+        chart: { type: 'donut', height: 220 },
+        series: [
+            {{ $statusSummary['pending_payment'] }},
+            {{ $statusSummary['paid'] }},
+            {{ $statusSummary['checked_in'] }},
+            {{ $statusSummary['expired'] }}
+        ],
+        labels: ['Pending', 'Lunas', 'Checked-in', 'Expired'],
+        colors: ['#F6B922', '#0D3B8E', '#16A34A', '#94A3B8'],
+        legend: { position: 'bottom' }
+    }).render();
+});
+</script>
 @endsection
