@@ -16,7 +16,7 @@
                 <h3 class="card-title">Edit Armada {{ $bus->fleet_code }}</h3>
                 <a href="{{ route('admin.buses.index') }}" class="btn btn-outline-secondary">Kembali</a>
             </div>
-            <form method="POST" action="{{ route('admin.buses.update', $bus) }}" class="card-body">
+            <form method="POST" action="{{ route('admin.buses.update', $bus) }}" enctype="multipart/form-data" class="card-body">
                 @csrf
                 @method('PUT')
                 <div class="row g-3 mb-3">
@@ -52,6 +52,21 @@
                     <div class="col-md-2">
                         <label class="form-label">Kursi</label>
                         <input type="number" name="total_seats" id="total-seats-input" value="{{ old('total_seats', $bus->total_seats) }}" class="form-control bg-light" readonly>
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ganti Foto Armada (Opsional, maks 2MB)</label>
+                        <input type="file" name="image" accept="image/*" class="form-control">
+                        @if($bus->image_url)
+                            <div class="mt-2">
+                                <img src="{{ $bus->image_url }}" alt="{{ $bus->fleet_code }}" class="rounded" style="height: 60px; object-fit: cover;">
+                            </div>
+                        @endif
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Detail / Catatan Singkat (Opsional)</label>
+                        <input type="text" name="description" value="{{ old('description', $bus->description) }}" class="form-control" placeholder="Karoseri Adiputro Jetbus 5, legrest nyaman">
                     </div>
                 </div>
                 <div class="mb-3">

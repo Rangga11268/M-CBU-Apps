@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/duotone_icons.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
+import '../profile/voucher_screen.dart';
 import '../seat_selection/seat_selection_screen.dart';
+import '../tickets/tickets_screen.dart';
+import 'info_pages.dart';
 import 'schedule_search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -38,6 +42,25 @@ class _HomeScreenState extends State<HomeScreen> {
   DateTime _departureDate = DateTime.now();
   int _passengerCount = 1;
   bool _isRoundTrip = false;
+  List<Map<String, dynamic>> _promos = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPromos();
+  }
+
+  Future<void> _loadPromos() async {
+    try {
+      final res = await ApiClient().get('/promos');
+      final list = (res['data'] as List? ?? []).cast<Map<String, dynamic>>();
+      if (mounted && list.isNotEmpty) {
+        setState(() => _promos = list);
+      }
+    } catch (_) {
+      // Fallback ke promo default jika offline
+    }
+  }
 
   void _swapCities() {
     setState(() {
@@ -343,14 +366,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Text('Udah Coba?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     const SizedBox(height: 14),
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _ServiceItem(type: DuotoneMenuType.refund, label: 'Pembatalan'),
-                        _ServiceItem(type: DuotoneMenuType.fleet, label: 'Info Armada'),
-                        _ServiceItem(type: DuotoneMenuType.counter, label: 'Loket'),
-                        _ServiceItem(type: DuotoneMenuType.route, label: 'Info Trayek'),
-                        _ServiceItem(type: DuotoneMenuType.voucher, label: 'Voucher'),
+                        _ServiceItem(
+                          type: DuotoneMenuType.refund,
+                          label: 'Pembatalan',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TicketsScreen())),
+                        ),
+                        _ServiceItem(
+                          type: DuotoneMenuType.fleet,
+                          label: 'Info Armada',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FleetInfoScreen())),
+                        ),
+                        _ServiceItem(
+                          type: DuotoneMenuType.counter,
+                          label: 'Loket',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CounterListScreen())),
+                        ),
+                        _ServiceItem(
+                          type: DuotoneMenuType.route,
+                          label: 'Info Trayek',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScheduleSearchScreen())),
+                        ),
+                        _ServiceItem(
+                          type: DuotoneMenuType.voucher,
+                          label: 'Voucher',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VoucherScreen())),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -389,18 +432,49 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          const _PromoBannerCard(
-                            title: 'Hemat Bandung – Bogor',
-                            subtitle: 'Tarif mulai Rp95.000 setiap hari',
-                            colors: [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
-                          ),
-                          const SizedBox(width: 12),
-                          const _PromoBannerCard(
-                            title: 'CBU Akhir Pekan',
-                            subtitle: 'Sumedang – Kp. Rambutan AC Bisnis',
-                            colors: [Color(0xFF0F766E), Color(0xFF0B4F36)],
-                          ),
+                          if (_promos.isNotEmpty)
+                            ..._promos.asMap().entries.map((entry) {
+                              final p = entry.value;
+                              final isEven = entry.key % 2 == 0;
+                              final rawImg = p['image_url']?.toString();
+                              final baseOrigin = ApiClient().baseUrl.replaceFirst('/api/v1', '');
+                              final fullImg = (rawImg != null && rawImg.isNotEmpty)
+                                  ? (rawImg.startsWith('http') ? rawImg : '$baseOrigin$rawImg')
+                                  : null;
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: _PromoBannerCard(
+                                  title: p['title']?.toString() ?? 'Promo M-CBU',
+                                  subtitle: p['subtitle']?.toString() ?? '',
+                                  code: p['code']?.toString(),
+                                  imageUrl: fullImg,
+                                  colors: isEven
+                                      ? const [Color(0xFF1D4ED8), Color(0xFF1E3A8A)]
+                                      : const [Color(0xFF0F766E), Color(0xFF0B4F36)],
+                                ),
+                              );
+                            })
+                          else ...[
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 220,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text('Belum ada promo aktif', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                  SizedBox(height: 4),
+                                  Text('Promo terbaru dari MGI & CBU akan tampil di sini.', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -501,19 +575,24 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ServiceItem extends StatelessWidget {
-  const _ServiceItem({required this.type, required this.label});
+  const _ServiceItem({required this.type, required this.label, this.onTap});
 
   final DuotoneMenuType type;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        DuotoneMenuIcon(type: type, size: 54),
-        const SizedBox(height: 8),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-      ],
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        children: [
+          DuotoneMenuIcon(type: type, size: 54),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }
@@ -523,36 +602,77 @@ class _PromoBannerCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.colors,
+    this.code,
+    this.imageUrl,
   });
 
   final String title;
   final String subtitle;
   final List<Color> colors;
+  final String? code;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 210,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Align(
-            alignment: Alignment.topRight,
-            child: DuotoneMenuIcon(type: DuotoneMenuType.voucher, size: 40),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-            ],
+          if (imageUrl != null)
+            Image.network(
+              imageUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          if (imageUrl != null)
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.black26, Colors.black87],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (code != null && code!.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(code!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                      )
+                    else
+                      const SizedBox.shrink(),
+                    const DuotoneMenuIcon(type: DuotoneMenuType.voucher, size: 36),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

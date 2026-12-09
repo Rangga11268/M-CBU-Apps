@@ -11,6 +11,7 @@ class Promo extends Model
         'subtitle',
         'code',
         'discount_percent',
+        'image_url',
         'is_active',
         'expires_at',
     ];

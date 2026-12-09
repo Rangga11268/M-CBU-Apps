@@ -49,7 +49,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/promos', [PromoController::class, 'index'])->name('promos.index');
+        Route::get('/promos/create', [PromoController::class, 'create'])->name('promos.create');
         Route::post('/promos', [PromoController::class, 'store'])->name('promos.store');
+        Route::get('/promos/{promo}/edit', [PromoController::class, 'edit'])->name('promos.edit');
+        Route::put('/promos/{promo}', [PromoController::class, 'update'])->name('promos.update');
+        Route::patch('/promos/{promo}/toggle', [PromoController::class, 'toggle'])->name('promos.toggle');
         Route::delete('/promos/{promo}', [PromoController::class, 'destroy'])->name('promos.destroy');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

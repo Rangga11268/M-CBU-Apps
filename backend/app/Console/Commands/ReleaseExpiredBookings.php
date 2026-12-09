@@ -13,11 +13,15 @@ class ReleaseExpiredBookings extends Command
 
     public function handle(): int
     {
-        $count = Booking::where('status', 'pending_payment')
+        $unpaidCount = Booking::where('status', 'pending_payment')
             ->where('locked_until', '<=', now())
             ->update(['status' => 'expired']);
 
-        $this->info("Released {$count} expired booking(s).");
+        $forfeitedCount = Booking::where('status', 'paid')
+            ->whereHas('schedule', fn ($q) => $q->where('departure_at', '<', today()))
+            ->update(['status' => 'expired']);
+
+        $this->info("Released {$unpaidCount} unpaid and {$forfeitedCount} forfeited booking(s).");
 
         return self::SUCCESS;
     }

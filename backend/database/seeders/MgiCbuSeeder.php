@@ -74,6 +74,7 @@ class MgiCbuSeeder extends Seeder
                 'operator_brand' => 'MGI',
                 'bus_class' => 'AC Bisnis 2-2',
                 'total_seats' => 40,
+                'description' => 'Armada MGI AC Bisnis 2-2 dengan port USB dan bagasi luas.',
                 'facilities' => ['AC', 'Reclining Seat', 'USB', 'Bagasi'],
                 'seat_layout' => $layout22,
             ]
@@ -86,6 +87,7 @@ class MgiCbuSeeder extends Seeder
                 'operator_brand' => 'CBU',
                 'bus_class' => 'AC Bisnis 2-2',
                 'total_seats' => 40,
+                'description' => 'Armada CBU AC Bisnis 2-2 dilengkapi toilet dan stopkontak.',
                 'facilities' => ['AC', 'Toilet', 'Reclining Seat', 'Power Outlet'],
                 'seat_layout' => $layout22,
             ]
@@ -97,7 +99,8 @@ class MgiCbuSeeder extends Seeder
                 'plate_number' => 'E 7702 CC',
                 'operator_brand' => 'CBU',
                 'bus_class' => 'AC Ekonomi 2-3',
-                'total_seats' => 55,
+                'total_seats' => 50,
+                'description' => 'Armada CBU AC Ekonomi 2-3 hemat untuk perjalanan harian.',
                 'facilities' => ['AC', 'Bagasi'],
                 'seat_layout' => $layout23,
             ]

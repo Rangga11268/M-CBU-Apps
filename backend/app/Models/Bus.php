@@ -13,6 +13,8 @@ class Bus extends Model
         'operator_brand',
         'bus_class',
         'total_seats',
+        'image_url',
+        'description',
         'facilities',
         'seat_layout',
         'is_active',

@@ -28,6 +28,7 @@
         <table class="table table-vcenter card-table">
             <thead>
                 <tr>
+                    <th>Foto</th>
                     <th>Kode &amp; Plat</th>
                     <th>Brand</th>
                     <th>Kelas &amp; Kursi</th>
@@ -43,6 +44,13 @@
                         $facs = $bus->facilities ?? [];
                     @endphp
                     <tr>
+                        <td>
+                            @if($bus->image_url)
+                                <img src="{{ $bus->image_url }}" alt="{{ $bus->fleet_code }}" class="rounded" style="width: 72px; height: 44px; object-fit: cover;">
+                            @else
+                                <span class="badge bg-secondary-lt">Belum Ada</span>
+                            @endif
+                        </td>
                         <td>
                             <div class="fw-bold">{{ $bus->fleet_code }}</div>
                             <div class="text-muted small">{{ $bus->plate_number }}</div>
@@ -84,7 +92,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada armada yang cocok.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada armada yang cocok.</td></tr>
                 @endforelse
             </tbody>
         </table>

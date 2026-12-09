@@ -10,7 +10,9 @@ import 'features/search/home_screen.dart';
 import 'features/search/schedule_search_screen.dart';
 import 'features/tickets/tickets_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await authState.restoreSession();
   runApp(const McbuApp());
 }
 
@@ -23,7 +25,7 @@ class McbuApp extends StatefulWidget {
 
 class _McbuAppState extends State<McbuApp> {
   bool _splashDone = false;
-  bool _passedOnboarding = false;
+  late bool _passedOnboarding = authState.isLoggedIn;
 
   @override
   Widget build(BuildContext context) {

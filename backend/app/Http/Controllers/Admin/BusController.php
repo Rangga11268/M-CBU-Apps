@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -42,8 +43,11 @@ class BusController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateBus($request);
+        $imageUrl = $request->hasFile('image')
+            ? '/storage/' . $request->file('image')->store('buses', 'public')
+            : null;
 
-        Bus::create($this->buildBusPayload($validated, true));
+        Bus::create($this->buildBusPayload($validated, true, $imageUrl));
 
         return redirect()->route('admin.buses.index')->with('success', 'Armada berhasil ditambahkan.');
     }
@@ -56,8 +60,15 @@ class BusController extends Controller
     public function update(Request $request, Bus $bus): RedirectResponse
     {
         $validated = $this->validateBus($request, $bus);
+        $imageUrl = $bus->image_url;
+        if ($request->hasFile('image')) {
+            if ($imageUrl && str_starts_with($imageUrl, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $imageUrl));
+            }
+            $imageUrl = '/storage/' . $request->file('image')->store('buses', 'public');
+        }
 
-        $bus->update($this->buildBusPayload($validated, $request->boolean('is_active')));
+        $bus->update($this->buildBusPayload($validated, $request->boolean('is_active'), $imageUrl));
 
         return redirect()->route('admin.buses.index')->with('success', "Armada {$bus->fleet_code} berhasil diperbarui.");
     }
@@ -93,10 +104,12 @@ class BusController extends Controller
             'seat_config' => ['required', 'in:2-2,2-3'],
             'facilities' => ['nullable', 'array'],
             'facilities.*' => ['string', 'max:30'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'image' => ['nullable', 'image', 'max:2048'],
         ]);
     }
 
-    private function buildBusPayload(array $validated, bool $isActive): array
+    private function buildBusPayload(array $validated, bool $isActive, ?string $imageUrl = null): array
     {
         $cols = $validated['seat_config'] === '2-3' ? 5 : 4;
 
@@ -106,6 +119,8 @@ class BusController extends Controller
             'operator_brand' => $validated['operator_brand'],
             'bus_class' => $validated['bus_class'],
             'total_seats' => $validated['total_seats'],
+            'image_url' => $imageUrl,
+            'description' => $validated['description'] ?? null,
             'facilities' => $validated['facilities'] ?? ['AC'],
             'seat_layout' => [
                 'config' => $validated['seat_config'],

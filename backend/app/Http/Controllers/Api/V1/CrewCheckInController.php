@@ -52,6 +52,11 @@ class CrewCheckInController extends Controller
             return response()->json(['message' => 'Tiket sudah pernah di-check-in sebelumnya.'], 409);
         }
 
+        if ($booking->schedule && $booking->schedule->departure_at->lt(today())) {
+            $booking->update(['status' => 'expired']);
+            return response()->json(['message' => 'Tiket sudah hangus (melewati hari keberangkatan).'], 422);
+        }
+
         if ($booking->status !== 'paid') {
             return response()->json(['message' => "Tiket belum lunas (status: {$booking->status})."], 422);
         }
