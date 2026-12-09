@@ -10,6 +10,7 @@
 <div class="page page-center">
     <div class="container container-tight py-4">
         <div class="text-center mb-4">
+            <img src="{{ asset('images/mgi-cbu-logo.png') }}" alt="MGI-CBU" height="44" class="mb-2">
             <h1 style="color:#0D3B8E; font-weight:800;">M-CBU Apps <span class="badge bg-warning text-dark">Admin</span></h1>
         </div>
         <div class="card card-md">

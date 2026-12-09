@@ -30,8 +30,9 @@
     <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark" data-bs-theme="dark">
         <div class="container-fluid">
             <h1 class="navbar-brand navbar-brand-autodark py-3">
-                <a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none">
-                    <span class="badge bg-warning text-dark me-1">M-CBU</span> Admin
+                <a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none d-flex align-items-center gap-2">
+                    <img src="{{ asset('images/mgi-cbu-logo.png') }}" alt="MGI-CBU" height="28" style="background:#fff; padding:2px 6px; border-radius:6px;">
+                    <span>Admin</span>
                 </a>
             </h1>
             <div class="collapse navbar-collapse" id="sidebar-menu">
