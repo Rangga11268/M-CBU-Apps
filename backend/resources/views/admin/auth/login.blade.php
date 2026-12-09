@@ -19,7 +19,7 @@
         }
         .hero-side {
             background:
-                linear-gradient(180deg, rgba(13, 59, 142, 0.35) 0%, rgba(8, 38, 94, 0.88) 100%),
+                linear-gradient(180deg, rgba(11, 79, 54, 0.35) 0%, rgba(6, 51, 35, 0.88) 100%),
                 url("{{ asset('images/login-bg.png') }}?v=2") center / cover no-repeat;
         }
     </style>

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mcbu_app_bar.dart';
+import '../../core/widgets/nav_icons.dart';
 
 class CrewCheckInScreen extends StatefulWidget {
   const CrewCheckInScreen({super.key});
@@ -30,11 +32,7 @@ class _CrewCheckInScreenState extends State<CrewCheckInScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        title: const Text('Mode Petugas (Check-in)'),
-      ),
+      appBar: const McbuAppBar(title: 'Mode Petugas (Check-in)'),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -57,10 +55,10 @@ class _CrewCheckInScreenState extends State<CrewCheckInScreen> {
                 onPressed: _verifyTicket,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.textPrimary,
-                  shape: const StadiumBorder(),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const CustomNavIcon(type: NavIconType.scanner, active: true, size: 20),
                 label: const Text('Validasi & Check-In', style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),

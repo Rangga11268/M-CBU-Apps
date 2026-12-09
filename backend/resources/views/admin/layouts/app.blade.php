@@ -8,11 +8,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     <style>
         :root {
-            --tblr-primary: #0D3B8E;
-            --tblr-primary-rgb: 13, 59, 142;
+            --tblr-primary: #0B4F36;
+            --tblr-primary-rgb: 11, 79, 54;
+            --tblr-secondary: #1D4ED8;
+            --tblr-secondary-rgb: 29, 78, 216;
         }
         .navbar-vertical.navbar-dark {
-            background: linear-gradient(180deg, #0D3B8E 0%, #08265E 100%);
+            background: linear-gradient(180deg, #0B4F36 0%, #063323 100%);
         }
         .btn-amber {
             background-color: #F6B922;
@@ -32,19 +34,21 @@
 
     <div class="page-wrapper">
         <div class="page-header d-print-none">
-            <div class="container-xl">
+            <div class="container-fluid px-4">
                 <div class="row g-2 align-items-center">
                     <div class="col">
                         <h2 class="page-title">@yield('title', 'Dashboard')</h2>
                     </div>
-                    <div class="col-auto ms-auto text-muted small">
-                        {{ auth()->user()->name ?? 'Admin' }}
+                    <div class="col-auto ms-auto">
+                        <a href="{{ route('admin.profile.edit') }}" class="btn btn-outline-primary">
+                            <i class="ti ti-user me-1"></i> {{ auth()->user()->name ?? 'Admin' }}
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
         <div class="page-body">
-            <div class="container-xl">
+            <div class="container-fluid px-4">
                 @if(session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
                 @endif

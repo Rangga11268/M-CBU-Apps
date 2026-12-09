@@ -7,36 +7,112 @@ use App\Models\Route;
 use App\Models\RouteStop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RouteController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $routes = Route::with('stops')->orderBy('origin_city')->get();
+        $q = trim((string) $request->query('q', ''));
 
-        return view('admin.routes.index', compact('routes'));
+        $routes = Route::with(['stops' => fn ($query) => $query->orderBy('sequence_order'), 'schedules.bus'])
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
+                $sub->where('origin_city', 'ilike', "%{$q}%")
+                    ->orWhere('destination_city', 'ilike', "%{$q}%");
+            }))
+            ->orderBy('origin_city')
+            ->get();
+
+        return view('admin.routes.index', compact('routes', 'q'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.routes.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $this->validateRoute($request);
+
+        DB::transaction(function () use ($validated) {
+            $route = Route::create([
+                'origin_city' => $validated['origin_city'],
+                'destination_city' => $validated['destination_city'],
+                'estimated_duration_minutes' => $validated['estimated_duration_minutes'],
+                'is_active' => true,
+            ]);
+
+            $this->syncStops($route, $validated['pickup_stops'], $validated['dropoff_stops']);
+        });
+
+        return redirect()->route('admin.routes.index')->with('success', 'Rute & titik agen berhasil ditambahkan.');
+    }
+
+    public function edit(Route $route): View
+    {
+        $route->load(['stops' => fn ($query) => $query->orderBy('sequence_order')]);
+
+        return view('admin.routes.edit', compact('route'));
+    }
+
+    public function update(Request $request, Route $route): RedirectResponse
+    {
+        $validated = $this->validateRoute($request);
+
+        DB::transaction(function () use ($route, $validated, $request) {
+            $route->update([
+                'origin_city' => $validated['origin_city'],
+                'destination_city' => $validated['destination_city'],
+                'estimated_duration_minutes' => $validated['estimated_duration_minutes'],
+                'is_active' => $request->boolean('is_active'),
+            ]);
+
+            $route->stops()->delete();
+            $this->syncStops($route, $validated['pickup_stops'], $validated['dropoff_stops']);
+        });
+
+        return redirect()->route('admin.routes.index')->with('success', "Rute {$route->origin_city} → {$route->destination_city} berhasil diperbarui.");
+    }
+
+    public function toggle(Route $route): RedirectResponse
+    {
+        $route->update(['is_active' => ! $route->is_active]);
+
+        $label = $route->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('success', "Rute {$route->origin_city} → {$route->destination_city} berhasil {$label}.");
+    }
+
+    public function destroy(Route $route): RedirectResponse
+    {
+        if ($route->schedules()->exists()) {
+            return back()->with('error', 'Rute tidak dapat dihapus karena masih memiliki jadwal keberangkatan.');
+        }
+
+        $route->delete();
+
+        return back()->with('success', 'Rute berhasil dihapus.');
+    }
+
+    private function validateRoute(Request $request): array
+    {
+        return $request->validate([
             'origin_city' => ['required', 'string', 'max:100'],
             'destination_city' => ['required', 'string', 'max:100'],
             'estimated_duration_minutes' => ['required', 'integer', 'min:30', 'max:1440'],
-            'pickup_stops' => ['required', 'string'],
-            'dropoff_stops' => ['required', 'string'],
+            'pickup_stops' => ['required', 'array', 'min:1'],
+            'pickup_stops.*' => ['required', 'string', 'max:120'],
+            'dropoff_stops' => ['required', 'array', 'min:1'],
+            'dropoff_stops.*' => ['required', 'string', 'max:120'],
         ]);
+    }
 
-        $route = Route::create([
-            'origin_city' => $validated['origin_city'],
-            'destination_city' => $validated['destination_city'],
-            'estimated_duration_minutes' => $validated['estimated_duration_minutes'],
-            'is_active' => true,
-        ]);
-
+    private function syncStops(Route $route, array $pickups, array $dropoffs): void
+    {
         $seq = 1;
-        foreach (array_filter(array_map('trim', explode(',', $validated['pickup_stops']))) as $stop) {
+        foreach (array_filter(array_map('trim', $pickups)) as $stop) {
             RouteStop::create([
                 'route_id' => $route->id,
                 'stop_name' => $stop,
@@ -44,7 +120,7 @@ class RouteController extends Controller
                 'sequence_order' => $seq++,
             ]);
         }
-        foreach (array_filter(array_map('trim', explode(',', $validated['dropoff_stops']))) as $stop) {
+        foreach (array_filter(array_map('trim', $dropoffs)) as $stop) {
             RouteStop::create([
                 'route_id' => $route->id,
                 'stop_name' => $stop,
@@ -52,14 +128,5 @@ class RouteController extends Controller
                 'sequence_order' => $seq++,
             ]);
         }
-
-        return back()->with('success', 'Rute & titik agen berhasil ditambahkan.');
-    }
-
-    public function destroy(Route $route): RedirectResponse
-    {
-        $route->delete();
-
-        return back()->with('success', 'Rute berhasil dihapus.');
     }
 }

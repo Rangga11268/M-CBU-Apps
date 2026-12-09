@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF0D3B8E); // Navy / Royal Blue
-  static const Color primaryDark = Color(0xFF08265E);
-  static const Color accent = Color(0xFFF6B922); // Amber / Gold
+  static const Color primary = Color(0xFF0B4F36); // Hijau Botol (CBU)
+  static const Color primaryDark = Color(0xFF063323);
+  static const Color accent = Color(0xFF1D4ED8); // Biru Royal (MGI)
   static const Color background = Color(0xFFF8FAFC);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color border = Color(0xFFE2E8F0);

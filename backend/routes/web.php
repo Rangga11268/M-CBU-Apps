@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -20,13 +21,34 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/buses', [BusController::class, 'index'])->name('buses.index');
+        Route::get('/buses/create', [BusController::class, 'create'])->name('buses.create');
         Route::post('/buses', [BusController::class, 'store'])->name('buses.store');
+        Route::get('/buses/{bus}/edit', [BusController::class, 'edit'])->name('buses.edit');
+        Route::put('/buses/{bus}', [BusController::class, 'update'])->name('buses.update');
+        Route::patch('/buses/{bus}/toggle', [BusController::class, 'toggle'])->name('buses.toggle');
+        Route::delete('/buses/{bus}', [BusController::class, 'destroy'])->name('buses.destroy');
+
         Route::get('/routes', [RouteController::class, 'index'])->name('routes.index');
+        Route::get('/routes/create', [RouteController::class, 'create'])->name('routes.create');
         Route::post('/routes', [RouteController::class, 'store'])->name('routes.store');
+        Route::get('/routes/{route}/edit', [RouteController::class, 'edit'])->name('routes.edit');
+        Route::put('/routes/{route}', [RouteController::class, 'update'])->name('routes.update');
+        Route::patch('/routes/{route}/toggle', [RouteController::class, 'toggle'])->name('routes.toggle');
         Route::delete('/routes/{route}', [RouteController::class, 'destroy'])->name('routes.destroy');
+
         Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('/schedules/create', [ScheduleController::class, 'create'])->name('schedules.create');
         Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::get('/schedules/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
+        Route::put('/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     });
 });

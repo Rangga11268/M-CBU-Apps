@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mcbu_app_bar.dart';
 import '../../core/widgets/seat_painter.dart';
 
 class SeatSelectionScreen extends StatefulWidget {
@@ -42,11 +43,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        title: Text(widget.routeTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-      ),
+      appBar: McbuAppBar(title: widget.routeTitle),
       body: Column(
         children: [
           Container(
@@ -105,8 +102,8 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                       },
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.textPrimary,
-                  shape: const StadiumBorder(),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(
                   _selectedSeats.isEmpty ? 'Pilih Kursi' : 'Selanjutnya (${_selectedSeats.join(', ')})',

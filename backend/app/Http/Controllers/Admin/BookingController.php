@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,12 +12,38 @@ class BookingController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->query('status');
-        $bookings = Booking::with(['user', 'schedule.route', 'seats'])
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->latest()
-            ->paginate(20);
+        $status = $request->query('status', '');
+        $q = trim((string) $request->query('q', ''));
 
-        return view('admin.bookings.index', compact('bookings', 'status'));
+        $bookings = Booking::with(['user', 'schedule.route', 'schedule.bus', 'pickupStop', 'dropoffStop', 'seats'])
+            ->when($status !== '', fn ($query) => $query->where('status', $status))
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
+                $sub->where('booking_code', 'ilike', "%{$q}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'ilike', "%{$q}%")->orWhere('phone', 'ilike', "%{$q}%"))
+                    ->orWhereHas('seats', fn ($s) => $s->where('passenger_name', 'ilike', "%{$q}%"));
+            }))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.bookings.index', compact('bookings', 'status', 'q'));
+    }
+
+    public function show(Booking $booking): View
+    {
+        $booking->load(['user', 'schedule.route', 'schedule.bus', 'pickupStop', 'dropoffStop', 'seats']);
+
+        return view('admin.bookings.show', compact('booking'));
+    }
+
+    public function updateStatus(Request $request, Booking $booking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending_payment,paid,checked_in,expired,cancelled'],
+        ]);
+
+        $booking->update(['status' => $validated['status']]);
+
+        return back()->with('success', "Status booking {$booking->booking_code} diubah menjadi {$validated['status']}.");
     }
 }

@@ -53,7 +53,7 @@
             <div class="card-header">
                 <h3 class="card-title">Jadwal Hari Ini</h3>
                 <div class="card-actions">
-                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-sm btn-amber">Kelola</a>
+                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-amber">Kelola</a>
                 </div>
             </div>
             <div class="table-responsive">

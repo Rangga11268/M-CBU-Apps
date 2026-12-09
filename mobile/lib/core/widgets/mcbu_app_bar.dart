@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+
+class BrandBadge extends StatelessWidget {
+  const BrandBadge({super.key, required this.brand});
+
+  final String brand;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMgi = brand.toUpperCase() == 'MGI';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: isMgi ? AppColors.primary : AppColors.accent,
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        brand,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class McbuAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const McbuAppBar({super.key, required this.title, this.showNotification = true});
+
+  final String title;
+  final bool showNotification;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      actions: [
+        if (showNotification)
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+              );
+            },
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.notifications_outlined, color: Colors.white),
+                Positioned(
+                  right: -1,
+                  top: -1,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class NotificationsScreen extends StatelessWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      ('Pembayaran Berhasil', 'Tiket CBU-20261209-8F2A (Bandung → Bogor) sudah lunas.', 'Baru saja'),
+      ('Pengingat Keberangkatan', 'Bus MGI-01 berangkat pukul 06:00 WIB dari Term. Leuwipanjang.', '1 jam lalu'),
+      ('Promo Akhir Pekan', 'Nikmati tarif hemat rute Sumedang → Kp. Rambutan.', 'Kemarin'),
+    ];
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const McbuAppBar(title: 'Notifikasi', showNotification: false),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (_, i) {
+          final (title, body, time) = items[i];
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text(time, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

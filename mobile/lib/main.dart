@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'core/auth/auth_state.dart';
 import 'core/theme/app_colors.dart';
+import 'core/widgets/nav_icons.dart';
 import 'features/auth/login_screen.dart';
 import 'features/crew_scanner/crew_checkin_screen.dart';
+import 'features/profile/profile_screen.dart';
 import 'features/search/home_screen.dart';
+import 'features/search/schedule_search_screen.dart';
 import 'features/tickets/tickets_screen.dart';
 
 void main() {
@@ -34,7 +37,7 @@ class _McbuAppState extends State<McbuApp> {
         useMaterial3: true,
       ),
       home: _passedOnboarding
-          ? const MainShell()
+          ? MainShell(onLogout: () => setState(() => _passedOnboarding = false))
           : LoginScreen(
               showSkip: true,
               onSuccess: () => setState(() => _passedOnboarding = true),
@@ -44,7 +47,9 @@ class _McbuAppState extends State<McbuApp> {
 }
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({super.key, required this.onLogout});
+
+  final VoidCallback onLogout;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -53,14 +58,8 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  static const _pages = [
-    HomeScreen(),
-    TicketsScreen(),
-    CrewCheckInScreen(),
-  ];
-
   Future<void> _onTabSelected(int targetIndex) async {
-    if (targetIndex != 0 && !authState.isLoggedIn) {
+    if (!authState.isCrew && targetIndex == 2 && !authState.isLoggedIn) {
       final loggedIn = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => const LoginScreen(showSkip: false)),
       );
@@ -73,16 +72,63 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isCrew = authState.isCrew;
+    final pages = isCrew
+        ? [
+            const CrewCheckInScreen(),
+            ProfileScreen(onLogout: widget.onLogout),
+          ]
+        : [
+            const HomeScreen(),
+            const ScheduleSearchScreen(),
+            const TicketsScreen(),
+            ProfileScreen(onLogout: widget.onLogout),
+          ];
+
+    final safeIndex = _index >= pages.length ? 0 : _index;
+
     return Scaffold(
-      body: _pages[_index],
+      body: pages[safeIndex],
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
+        backgroundColor: Colors.white,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.14),
+        selectedIndex: safeIndex,
         onDestinationSelected: _onTabSelected,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),
-          NavigationDestination(icon: Icon(Icons.confirmation_number_outlined), selectedIcon: Icon(Icons.confirmation_number), label: 'Tiket'),
-          NavigationDestination(icon: Icon(Icons.qr_code_scanner), label: 'Petugas'),
-        ],
+        destinations: isCrew
+            ? const [
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.scanner, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.scanner, active: true),
+                  label: 'Check-in',
+                ),
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.profile, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.profile, active: true),
+                  label: 'Profil',
+                ),
+              ]
+            : const [
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.home, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.home, active: true),
+                  label: 'Beranda',
+                ),
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.scanner, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.scanner, active: true),
+                  label: 'Jadwal',
+                ),
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.ticket, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.ticket, active: true),
+                  label: 'Tiket Saya',
+                ),
+                NavigationDestination(
+                  icon: CustomNavIcon(type: NavIconType.profile, active: false),
+                  selectedIcon: CustomNavIcon(type: NavIconType.profile, active: true),
+                  label: 'Profil',
+                ),
+              ],
       ),
     );
   }
