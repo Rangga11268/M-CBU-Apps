@@ -54,20 +54,61 @@ class ScheduleController extends Controller
         $validated = $request->validate([
             'bus_id' => ['required', 'exists:buses,id'],
             'route_id' => ['required', 'exists:routes,id'],
-            'departure_at' => ['required', 'date'],
+            'departure_date' => ['required', 'date'],
+            'departure_time' => ['required', 'date_format:H:i'],
             'price' => ['required', 'integer', 'min:10000'],
+            'repeat_mode' => ['nullable', 'in:once,daily,weekdays,weekends'],
+            'repeat_days' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'is_round_trip' => ['nullable', 'boolean'],
+            'return_time' => ['nullable', 'required_if:is_round_trip,1', 'date_format:H:i'],
         ]);
 
         $route = Route::findOrFail($validated['route_id']);
-        $departure = Carbon::parse($validated['departure_at']);
+        $baseDeparture = Carbon::parse("{$validated['departure_date']} {$validated['departure_time']}");
+        $mode = $validated['repeat_mode'] ?? 'once';
+        $days = $mode === 'once' ? 1 : (int) ($validated['repeat_days'] ?? 7);
 
-        Schedule::create([
-            ...$validated,
-            'arrival_estimate_at' => $departure->copy()->addMinutes($route->estimated_duration_minutes),
-            'status' => 'scheduled',
-        ]);
+        $reverseRoute = $request->boolean('is_round_trip')
+            ? Route::where('origin_city', $route->destination_city)
+                ->where('destination_city', $route->origin_city)
+                ->first()
+            : null;
 
-        return redirect()->route('admin.schedules.index')->with('success', 'Jadwal keberangkatan berhasil dibuat.');
+        $created = 0;
+        for ($i = 0; $i < $days; $i++) {
+            $dep = $baseDeparture->copy()->addDays($i);
+            if ($mode === 'weekdays' && $dep->isWeekend()) {
+                continue;
+            }
+            if ($mode === 'weekends' && ! $dep->isWeekend()) {
+                continue;
+            }
+
+            Schedule::create([
+                'bus_id' => $validated['bus_id'],
+                'route_id' => $validated['route_id'],
+                'departure_at' => $dep,
+                'arrival_estimate_at' => $dep->copy()->addMinutes($route->estimated_duration_minutes),
+                'price' => $validated['price'],
+                'status' => 'scheduled',
+            ]);
+            $created++;
+
+            if ($reverseRoute && ! empty($validated['return_time'])) {
+                $retDep = Carbon::parse($dep->format('Y-m-d') . ' ' . $validated['return_time']);
+                Schedule::create([
+                    'bus_id' => $validated['bus_id'],
+                    'route_id' => $reverseRoute->id,
+                    'departure_at' => $retDep,
+                    'arrival_estimate_at' => $retDep->copy()->addMinutes($reverseRoute->estimated_duration_minutes),
+                    'price' => $validated['price'],
+                    'status' => 'scheduled',
+                ]);
+                $created++;
+            }
+        }
+
+        return redirect()->route('admin.schedules.index')->with('success', "{$created} jadwal keberangkatan berhasil dibuat.");
     }
 
     public function edit(Schedule $schedule): View
@@ -83,17 +124,22 @@ class ScheduleController extends Controller
         $validated = $request->validate([
             'bus_id' => ['required', 'exists:buses,id'],
             'route_id' => ['required', 'exists:routes,id'],
-            'departure_at' => ['required', 'date'],
+            'departure_date' => ['required', 'date'],
+            'departure_time' => ['required', 'date_format:H:i'],
             'price' => ['required', 'integer', 'min:10000'],
             'status' => ['required', 'in:scheduled,boarding,departed,arrived,cancelled'],
         ]);
 
         $route = Route::findOrFail($validated['route_id']);
-        $departure = Carbon::parse($validated['departure_at']);
+        $departure = Carbon::parse("{$validated['departure_date']} {$validated['departure_time']}");
 
         $schedule->update([
-            ...$validated,
+            'bus_id' => $validated['bus_id'],
+            'route_id' => $validated['route_id'],
+            'departure_at' => $departure,
             'arrival_estimate_at' => $departure->copy()->addMinutes($route->estimated_duration_minutes),
+            'price' => $validated['price'],
+            'status' => $validated['status'],
         ]);
 
         return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil diperbarui.');

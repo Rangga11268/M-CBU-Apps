@@ -40,11 +40,15 @@
                     </select>
                 </div>
                 <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Waktu Berangkat</label>
-                        <input type="datetime-local" name="departure_at" value="{{ old('departure_at', $schedule->departure_at->format('Y-m-d\TH:i')) }}" class="form-control" required>
+                    <div class="col-md-4">
+                        <label class="form-label">Tanggal Jalan</label>
+                        <input type="date" name="departure_date" value="{{ old('departure_date', $schedule->departure_at->format('Y-m-d')) }}" class="form-control" required>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label">Jam Berangkat</label>
+                        <input type="time" name="departure_time" value="{{ old('departure_time', $schedule->departure_at->format('H:i')) }}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label">Harga per Kursi (Rp)</label>
                         <input type="number" name="price" value="{{ old('price', $schedule->price) }}" class="form-control" min="10000" step="1000" required>
                     </div>

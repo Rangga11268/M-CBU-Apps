@@ -43,6 +43,9 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final is23 = widget.busClass.contains('2-3');
+    final rows = is23 ? 11 : 10;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: McbuAppBar(title: widget.routeTitle),
@@ -62,32 +65,107 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(20),
-              itemCount: widget.busClass.contains('2-3') ? 11 : 10,
-              itemBuilder: (context, rowIdx) {
-                final row = rowIdx + 1;
-                final is23 = widget.busClass.contains('2-3');
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TopDownSeatWidget(seatNumber: '${row}A', state: _stateFor('${row}A'), onTap: () => _toggleSeat('${row}A')),
-                      const SizedBox(width: 6),
-                      TopDownSeatWidget(seatNumber: '${row}B', state: _stateFor('${row}B'), onTap: () => _toggleSeat('${row}B')),
-                      SizedBox(width: is23 ? 20 : 36),
-                      TopDownSeatWidget(seatNumber: '${row}C', state: _stateFor('${row}C'), onTap: () => _toggleSeat('${row}C')),
-                      const SizedBox(width: 6),
-                      TopDownSeatWidget(seatNumber: '${row}D', state: _stateFor('${row}D'), onTap: () => _toggleSeat('${row}D')),
-                      if (is23) ...[
-                        const SizedBox(width: 6),
-                        TopDownSeatWidget(seatNumber: '${row}E', state: _stateFor('${row}E'), onTap: () => _toggleSeat('${row}E')),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(36), bottom: Radius.circular(18)),
+                  border: Border.all(color: AppColors.border, width: 2),
+                ),
+                child: Column(
+                  children: [
+                    // Depan Bus: Pintu Depan (kiri) & Supir (kanan)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: const Text('Pintu', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                        ),
+                        const Row(
+                          children: [
+                            Icon(Icons.album_outlined, size: 22, color: AppColors.primary),
+                            SizedBox(width: 4),
+                            Text('Supir', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                          ],
+                        ),
                       ],
-                    ],
-                  ),
-                );
-              },
+                    ),
+                    const Divider(height: 24),
+                    ...List.generate(is23 ? 10 : rows, (rowIdx) {
+                      final row = rowIdx + 1;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TopDownSeatWidget(seatNumber: '${row}A', state: _stateFor('${row}A'), onTap: () => _toggleSeat('${row}A')),
+                            const SizedBox(width: 6),
+                            TopDownSeatWidget(seatNumber: '${row}B', state: _stateFor('${row}B'), onTap: () => _toggleSeat('${row}B')),
+                            SizedBox(width: is23 ? 20 : 36),
+                            TopDownSeatWidget(seatNumber: '${row}C', state: _stateFor('${row}C'), onTap: () => _toggleSeat('${row}C')),
+                            const SizedBox(width: 6),
+                            TopDownSeatWidget(seatNumber: '${row}D', state: _stateFor('${row}D'), onTap: () => _toggleSeat('${row}D')),
+                            if (is23) ...[
+                              const SizedBox(width: 6),
+                              TopDownSeatWidget(seatNumber: '${row}E', state: _stateFor('${row}E'), onTap: () => _toggleSeat('${row}E')),
+                            ],
+                          ],
+                        ),
+                      );
+                    }),
+                    if (is23)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: ['A', 'B', 'C', 'D', 'E', 'F'].map((col) {
+                            final seat = '11$col';
+                            return Padding(
+                              padding: EdgeInsets.only(right: col == 'F' ? 0 : 4),
+                              child: TopDownSeatWidget(seatNumber: seat, state: _stateFor(seat), onTap: () => _toggleSeat(seat)),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    const Divider(height: 20),
+                    // Belakang Bus: Toilet (untuk AC Bisnis 2-2) & Pintu Belakang
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (!is23)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: const Text('Toilet', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: const Text('Pintu Belakang', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           Container(

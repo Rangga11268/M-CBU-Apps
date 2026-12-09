@@ -316,6 +316,7 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
                                   builder: (_) => SeatSelectionScreen(
                                     routeTitle: '${widget.origin ?? (brand == 'MGI' ? 'Bandung' : 'Sumedang')} → ${widget.destination ?? (brand == 'MGI' ? 'Bogor' : 'Kp. Rambutan')} ($dep)',
                                     maxSeats: widget.passengerCount,
+                                    busClass: busClass,
                                   ),
                                 ),
                               );

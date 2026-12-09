@@ -70,10 +70,12 @@
                         <td>
                             <div class="fw-bold">{{ $s->route->origin_city }} → {{ $s->route->destination_city }}</div>
                             <div class="text-muted small">
-                                {{ $s->departure_at->format('d M Y H:i') }}
+                                {{ $s->departure_at->locale('id')->translatedFormat('l, d M Y') }} &bull;
+                                <strong>{{ $s->departure_at->format('H:i') }}</strong>
                                 @if($s->arrival_estimate_at)
                                     → {{ $s->arrival_estimate_at->format('H:i') }}
                                 @endif
+                                &bull; {{ $s->departure_at->isWeekend() ? 'Akhir Pekan' : 'Hari Kerja' }}
                             </div>
                         </td>
                         <td>

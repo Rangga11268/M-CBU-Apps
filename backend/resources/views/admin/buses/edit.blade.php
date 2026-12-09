@@ -38,20 +38,21 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Konfigurasi Kursi</label>
-                        <select name="seat_config" class="form-select">
-                            <option value="2-2" @selected(old('seat_config', $config) === '2-2')>2-2 (Bisnis/Exec)</option>
-                            <option value="2-3" @selected(old('seat_config', $config) === '2-3')>2-3 (Ekonomi)</option>
+                        <label class="form-label">Kelas Bus</label>
+                        <select name="bus_class" id="bus-class-select" class="form-select" required>
+                            <option value="AC Bisnis 2-2" @selected(old('bus_class', $bus->bus_class) === 'AC Bisnis 2-2')>AC Bisnis 2-2 (40 Kursi)</option>
+                            <option value="AC Ekonomi 2-3" @selected(old('bus_class', $bus->bus_class) === 'AC Ekonomi 2-3')>AC Ekonomi 2-3 (50 Kursi)</option>
+                            <option value="Executive 2-2" @selected(old('bus_class', $bus->bus_class) === 'Executive 2-2')>Executive 2-2 (32 Kursi)</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Total Kursi</label>
-                        <input type="number" name="total_seats" value="{{ old('total_seats', $bus->total_seats) }}" class="form-control" min="10" max="60" required>
+                    <div class="col-md-2">
+                        <label class="form-label">Layout</label>
+                        <input type="text" name="seat_config" id="seat-config-input" value="{{ old('seat_config', $config) }}" class="form-control bg-light" readonly>
                     </div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Kelas Bus</label>
-                    <input type="text" name="bus_class" value="{{ old('bus_class', $bus->bus_class) }}" class="form-control" required>
+                    <div class="col-md-2">
+                        <label class="form-label">Kursi</label>
+                        <input type="number" name="total_seats" id="total-seats-input" value="{{ old('total_seats', $bus->total_seats) }}" class="form-control bg-light" readonly>
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Fasilitas</label>
@@ -78,4 +79,18 @@
         </div>
     </div>
 </div>
+<script>
+const busPresets = {
+    'AC Bisnis 2-2': { config: '2-2', seats: 40 },
+    'AC Ekonomi 2-3': { config: '2-3', seats: 50 },
+    'Executive 2-2': { config: '2-2', seats: 32 },
+};
+document.getElementById('bus-class-select').addEventListener('change', (e) => {
+    const preset = busPresets[e.target.value];
+    if (preset) {
+        document.getElementById('seat-config-input').value = preset.config;
+        document.getElementById('total-seats-input').value = preset.seats;
+    }
+});
+</script>
 @endsection
