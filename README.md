@@ -26,6 +26,7 @@ Aplikasi pemesanan tiket bus **AKAP & AKDP** resmi untuk layanan **PT Maya Gapur
    ```
    - Admin Panel: `http://127.0.0.1:8000/admin/login` (`admin@cbu.test` / `password`)
    - Akun Demo Mobile: `passenger@cbu.test` / `password` | Petugas: `crew@cbu.test` / `password`
+   - **Alternatif Database (MySQL / Laragon / XAMPP):** Ubah `DB_CONNECTION=mysql`, `DB_PORT=3306`, `DB_DATABASE=akap_bus_ticketing`, `DB_USERNAME=root`, lalu jalankan `php artisan migrate --seed`.
 
 2. **Mobile App (`mobile/`):**
    ```bash

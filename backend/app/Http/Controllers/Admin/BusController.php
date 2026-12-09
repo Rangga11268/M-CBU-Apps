@@ -17,11 +17,13 @@ class BusController extends Controller
         $brand = $request->query('brand', '');
         $status = $request->query('status', '');
 
+        $like = config('database.default') === 'pgsql' ? 'ilike' : 'like';
+
         $buses = Bus::query()
-            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
-                $sub->where('fleet_code', 'ilike', "%{$q}%")
-                    ->orWhere('plate_number', 'ilike', "%{$q}%")
-                    ->orWhere('bus_class', 'ilike', "%{$q}%");
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q, $like) {
+                $sub->where('fleet_code', $like, "%{$q}%")
+                    ->orWhere('plate_number', $like, "%{$q}%")
+                    ->orWhere('bus_class', $like, "%{$q}%");
             }))
             ->when(in_array($brand, ['MGI', 'CBU'], true), fn ($query) => $query->where('operator_brand', $brand))
             ->when($status === 'active', fn ($query) => $query->where('is_active', true))

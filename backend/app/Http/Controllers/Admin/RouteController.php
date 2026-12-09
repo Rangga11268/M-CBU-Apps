@@ -16,10 +16,12 @@ class RouteController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
+        $like = config('database.default') === 'pgsql' ? 'ilike' : 'like';
+
         $routes = Route::with(['stops' => fn ($query) => $query->orderBy('sequence_order'), 'schedules.bus'])
-            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
-                $sub->where('origin_city', 'ilike', "%{$q}%")
-                    ->orWhere('destination_city', 'ilike', "%{$q}%");
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q, $like) {
+                $sub->where('origin_city', $like, "%{$q}%")
+                    ->orWhere('destination_city', $like, "%{$q}%");
             }))
             ->orderBy('origin_city')
             ->get();

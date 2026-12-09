@@ -354,6 +354,57 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
+                    // Promo M-CBU Carousel (gaya DAMRI)
+                    SizedBox(
+                      height: 168,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          Container(
+                            width: 150,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0E6444), AppColors.primaryDark],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('M-CBU\nPromo', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, height: 1.2)),
+                                FilledButton(
+                                  onPressed: () {},
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.accent,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  child: const Text('Lihat Semua', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const _PromoBannerCard(
+                            title: 'Hemat Bandung – Bogor',
+                            subtitle: 'Tarif mulai Rp95.000 setiap hari',
+                            colors: [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+                          ),
+                          const SizedBox(width: 12),
+                          const _PromoBannerCard(
+                            title: 'CBU Akhir Pekan',
+                            subtitle: 'Sumedang – Kp. Rambutan AC Bisnis',
+                            colors: [Color(0xFF0F766E), Color(0xFF0B4F36)],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
                     const Text('Pencarian Terakhir', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     const SizedBox(height: 10),
                     SizedBox(
@@ -467,6 +518,48 @@ class _ServiceItem extends StatelessWidget {
   }
 }
 
+class _PromoBannerCard extends StatelessWidget {
+  const _PromoBannerCard({
+    required this.title,
+    required this.subtitle,
+    required this.colors,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 210,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Align(
+            alignment: Alignment.topRight,
+            child: DuotoneMenuIcon(type: DuotoneMenuType.voucher, size: 40),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _RecentRouteCard extends StatelessWidget {
   const _RecentRouteCard({
     required this.brand,
@@ -489,9 +582,9 @@ class _RecentRouteCard extends StatelessWidget {
         width: 190,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: (brand == 'MGI' ? AppColors.primary : AppColors.accent).withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: (brand == 'MGI' ? AppColors.primary : AppColors.accent).withValues(alpha: 0.25)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

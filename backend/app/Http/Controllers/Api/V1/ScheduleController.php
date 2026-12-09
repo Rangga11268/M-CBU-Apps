@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\BookingSeat;
+use App\Models\Promo;
 use App\Models\Route;
 use App\Models\Schedule;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,16 @@ class ScheduleController extends Controller
             'origins' => $origins->sort()->values(),
             'destinations' => $destinations->sort()->values(),
         ]);
+    }
+
+    public function promos(): JsonResponse
+    {
+        $promos = Promo::where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->latest()
+            ->get();
+
+        return response()->json(['data' => $promos]);
     }
 
     public function index(Request $request): JsonResponse

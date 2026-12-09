@@ -57,6 +57,12 @@
                         <span class="nav-link-title">Transaksi Tiket</span>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.promos.*') ? 'active' : '' }}">
+                    <a class="nav-link py-2" href="{{ route('admin.promos.index') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-discount-2"></i></span>
+                        <span class="nav-link-title">Promo</span>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
                     <a class="nav-link py-2" href="{{ route('admin.reports.index') }}">
                         <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-chart-bar"></i></span>

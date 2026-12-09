@@ -15,12 +15,14 @@ class BookingController extends Controller
         $status = $request->query('status', '');
         $q = trim((string) $request->query('q', ''));
 
+        $like = config('database.default') === 'pgsql' ? 'ilike' : 'like';
+
         $bookings = Booking::with(['user', 'schedule.route', 'schedule.bus', 'pickupStop', 'dropoffStop', 'seats'])
             ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
-                $sub->where('booking_code', 'ilike', "%{$q}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'ilike', "%{$q}%")->orWhere('phone', 'ilike', "%{$q}%"))
-                    ->orWhereHas('seats', fn ($s) => $s->where('passenger_name', 'ilike', "%{$q}%"));
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q, $like) {
+                $sub->where('booking_code', $like, "%{$q}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', $like, "%{$q}%")->orWhere('phone', $like, "%{$q}%"))
+                    ->orWhereHas('seats', fn ($s) => $s->where('passenger_name', $like, "%{$q}%"));
             }))
             ->latest()
             ->paginate(15)
