@@ -31,7 +31,10 @@
         <div class="container-fluid">
             <h1 class="navbar-brand navbar-brand-autodark py-3">
                 <a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none d-flex align-items-center gap-2">
-                    <img src="{{ asset('images/mgi-cbu-logo.png') }}" alt="MGI-CBU" height="28" style="background:#fff; padding:2px 6px; border-radius:6px;">
+                    <span class="d-inline-flex align-items-center gap-1 bg-white px-2 py-1 rounded">
+                        <img src="{{ asset('images/mgi-logo.svg') }}" alt="MGI" height="22">
+                        <img src="{{ asset('images/cbu-logo.png') }}" alt="CBU" height="22">
+                    </span>
                     <span>Admin</span>
                 </a>
             </h1>
