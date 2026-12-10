@@ -22,8 +22,8 @@ class SeatSelectionScreen extends StatefulWidget {
 
 class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   final Set<String> _selectedSeats = {};
-  final Set<String> _occupiedSeats = {'1B', '2C', '4A'};
-  final Set<String> _femaleSeats = {'3A', '3B'};
+  final Set<String> _occupiedSeats = {};
+  final Set<String> _femaleSeats = {};
 
   void _toggleSeat(String seat) {
     setState(() {

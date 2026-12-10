@@ -55,7 +55,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
                       Center(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(20),
-                          child: Image.asset('assets/images/empty_tickets_3d.jpg', height: 190, fit: BoxFit.contain),
+                          child: Image.asset('assets/images/empty_tickets_bus.png', height: 190, fit: BoxFit.contain),
                         ),
                       ),
                       const SizedBox(height: 20),
