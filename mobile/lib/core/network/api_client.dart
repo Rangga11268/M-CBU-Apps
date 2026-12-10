@@ -24,10 +24,10 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    final client = HttpClient();
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
     try {
       final uri = Uri.parse('$baseUrl$path');
-      final request = await client.openUrl(method, uri);
+      final request = await client.openUrl(method, uri).timeout(const Duration(seconds: 5));
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
       if (_token != null) {
@@ -36,7 +36,7 @@ class ApiClient {
       if (body != null) {
         request.write(jsonEncode(body));
       }
-      final response = await request.close();
+      final response = await request.close().timeout(const Duration(seconds: 5));
       final raw = await response.transform(utf8.decoder).join();
       final decoded = raw.isNotEmpty ? jsonDecode(raw) as Map<String, dynamic> : <String, dynamic>{};
 

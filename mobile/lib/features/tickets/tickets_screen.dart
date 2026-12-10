@@ -1,68 +1,197 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import '../../core/widgets/nav_icons.dart';
+import '../search/schedule_search_screen.dart';
 
-class TicketsScreen extends StatelessWidget {
+class TicketsScreen extends StatefulWidget {
   const TicketsScreen({super.key});
+
+  @override
+  State<TicketsScreen> createState() => _TicketsScreenState();
+}
+
+class _TicketsScreenState extends State<TicketsScreen> {
+  List<Map<String, dynamic>> _bookings = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    setState(() => _loading = true);
+    try {
+      final api = ApiClient()..setToken(authState.token);
+      final res = await api.get('/bookings');
+      final list = (res['data'] as List? ?? []).cast<Map<String, dynamic>>();
+      if (mounted) setState(() => _bookings = list);
+    } catch (_) {
+      // Fallback jika offline
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const McbuAppBar(title: 'Tiket Saya'),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          InkWell(
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TicketDetailScreen()),
-              );
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: RefreshIndicator(
+        onRefresh: _loadBookings,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _bookings.isEmpty
+                ? ListView(
+                    padding: const EdgeInsets.all(24),
                     children: [
-                      const Row(
-                        children: [
-                          CustomNavIcon(type: NavIconType.ticket, active: true, size: 20),
-                          SizedBox(width: 8),
-                          Text('CBU-20261209-8F2A', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                      const SizedBox(height: 36),
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset('assets/images/empty_tickets_3d.jpg', height: 190, fit: BoxFit.contain),
                         ),
-                        child: const Text('LUNAS', style: TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Belum Ada Tiket Perjalanan',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Yuk, pesan tiket bus MGI-CBU sekarang untuk perjalanan antar kota yang nyaman!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const ScheduleSearchScreen()),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.accent,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: const Icon(Icons.search_rounded, size: 20),
+                          label: const Text('Cari Tiket Sekarang', style: TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Rute Populer Hari Ini',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ('Bandung', 'Bogor'),
+                          ('Sumedang', 'Kp. Rambutan'),
+                          ('Garut', 'Bogor'),
+                        ].map((r) => ActionChip(
+                              label: Text('${r.$1} → ${r.$2}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                              backgroundColor: AppColors.surface,
+                              side: const BorderSide(color: AppColors.border),
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ScheduleSearchScreen(origin: r.$1, destination: r.$2, passengerCount: 1),
+                                ),
+                              ),
+                            )).toList(),
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            _MiniPerk(icon: Icons.event_seat_rounded, label: 'Pilih Kursi'),
+                            _MiniPerk(icon: Icons.qr_code_2_rounded, label: 'QR Instan'),
+                            _MiniPerk(icon: Icons.flash_on_rounded, label: 'Tanpa Antri'),
+                          ],
+                        ),
                       ),
                     ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _bookings.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) {
+                      final b = _bookings[i];
+                      final code = b['booking_code']?.toString() ?? '-';
+                      final status = b['status']?.toString().toUpperCase() ?? 'PAID';
+                      final route = b['schedule']?['route'];
+                      final origin = route?['origin_city'] ?? 'Bandung';
+                      final dest = route?['destination_city'] ?? 'Bogor';
+                      final fleet = b['schedule']?['bus']?['fleet_code'] ?? 'MGI-01';
+                      final seats = ((b['seats'] as List?) ?? []).map((s) => s['seat_number']).join(', ');
+
+                      return InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const TicketDetailScreen()),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const CustomNavIcon(type: NavIconType.ticket, active: true, size: 20),
+                                      const SizedBox(width: 8),
+                                      Text(code, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.success.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(status, style: const TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w700)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text('$origin → $dest ($fleet)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
+                              Text('Kursi: $seats', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              const SizedBox(height: 10),
+                              const Text('Tap untuk lihat E-Tiket & QR Code ›', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accent)),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 10),
-                  const Text('Bandung → Bogor (MGI-01 AC Bisnis)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  const Text('Kursi 1A • Term. Leuwipanjang → Term. Baranangsiang', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 10),
-                  const Text('Tap untuk lihat E-Tiket & QR Code ›', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accent)),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -223,9 +352,41 @@ class TicketDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('Pesan Tiket Lagi / Kembali ke Beranda', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MiniPerk extends StatelessWidget {
+  const _MiniPerk({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: AppColors.primary, size: 20),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      ],
     );
   }
 }

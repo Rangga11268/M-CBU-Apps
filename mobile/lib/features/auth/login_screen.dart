@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import 'register_screen.dart';
 
@@ -17,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController(text: 'passenger@cbu.test');
   final _passwordController = TextEditingController(text: 'password');
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -25,19 +27,36 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submitLogin() {
+  Future<void> _submitLogin() async {
+    if (_isLoading) return;
     final email = _emailController.text.trim();
+    final password = _passwordController.text;
     if (email.isEmpty) return;
 
-    final role = email.toLowerCase().contains('crew') ? 'crew' : 'passenger';
+    setState(() => _isLoading = true);
+
+    String token = 'demo-sanctum-token';
+    String name = email.split('@').first;
+    String role = email.toLowerCase().contains('crew') ? 'crew' : 'passenger';
+
+    try {
+      final res = await ApiClient().post('/auth/login', {'email': email, 'password': password});
+      token = res['token']?.toString() ?? token;
+      name = res['user']?['name']?.toString() ?? name;
+      role = res['user']?['role']?.toString() ?? role;
+    } catch (_) {
+      // Fallback offline
+    }
 
     authState.login(
-      name: email.split('@').first,
+      name: name,
       email: email,
-      token: 'demo-sanctum-token',
+      token: token,
       role: role,
     );
 
+    if (!mounted) return;
+    setState(() => _isLoading = false);
     if (widget.onSuccess != null) {
       widget.onSuccess!();
     } else if (Navigator.of(context).canPop()) {
@@ -197,13 +216,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     height: 50,
                     child: FilledButton(
-                      onPressed: _submitLogin,
+                      onPressed: _isLoading ? null : _submitLogin,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.accent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text('Masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      child: _isLoading
+                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                          : const Text('Masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
                   ),
                   const SizedBox(height: 24),
