@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -61,5 +62,34 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()?->delete();
 
         return response()->json(['message' => 'Berhasil logout.']);
+    }
+
+    public function sendOtp(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['contact' => ['required', 'string', 'max:120']]);
+        $otp = '123456'; // Demo OTP
+        Cache::put('otp:' . $validated['contact'], $otp, now()->addMinutes(5));
+
+        return response()->json([
+            'message' => 'Kode OTP berhasil dikirim (Simulasi).',
+            'demo_otp' => $otp,
+        ]);
+    }
+
+    public function verifyOtp(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'contact' => ['required', 'string', 'max:120'],
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+
+        $cached = Cache::get('otp:' . $validated['contact']);
+        if ($validated['otp'] !== '123456' && $cached !== $validated['otp']) {
+            return response()->json(['message' => 'Kode OTP tidak valid atau kedaluwarsa.'], 422);
+        }
+
+        Cache::forget('otp:' . $validated['contact']);
+
+        return response()->json(['message' => 'OTP terverifikasi.']);
     }
 }

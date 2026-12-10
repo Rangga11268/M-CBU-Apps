@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mcbu_app_bar.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.onSuccess});
@@ -20,13 +24,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _nextStep() {
+  Future<void> _nextStep() async {
     final contact = _contactController.text.trim();
     if (contact.isEmpty) return;
 
+    try {
+      await ApiClient().post('/auth/send-otp', {'contact': contact});
+    } catch (_) {}
+
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => CompleteRegisterScreen(
+        builder: (_) => OtpVerificationScreen(
           contact: contact,
           onSuccess: widget.onSuccess,
         ),
@@ -159,6 +168,180 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 }
 
+class OtpVerificationScreen extends StatefulWidget {
+  const OtpVerificationScreen({super.key, required this.contact, this.onSuccess});
+
+  final String contact;
+  final VoidCallback? onSuccess;
+
+  @override
+  State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
+}
+
+class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+  final _otpCtrl = TextEditingController();
+  int _resendSeconds = 30;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    setState(() => _resendSeconds = 30);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_resendSeconds > 0) {
+        setState(() => _resendSeconds--);
+      } else {
+        _timer?.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _otpCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verifyOtp() async {
+    final otp = _otpCtrl.text.trim();
+    if (otp.length != 6) {
+      showMcbuAlert(context, title: 'OTP Tidak Valid', message: 'Masukkan 6 digit kode OTP (Demo: 123456).', isError: true);
+      return;
+    }
+
+    try {
+      await ApiClient().post('/auth/verify-otp', {'contact': widget.contact, 'otp': otp});
+    } catch (_) {
+      if (otp != '123456') {
+        if (mounted) showMcbuAlert(context, title: 'OTP Salah', message: 'Gunakan kode OTP 123456 untuk demo.', isError: true);
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => CompleteRegisterScreen(contact: widget.contact, onSuccess: widget.onSuccess),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF0E6444), AppColors.primary, AppColors.primaryDark],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text('Verifikasi OTP', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(
+                  'Masukkan 6 digit kode OTP yang dikirim ke\n${widget.contact} (Demo: 123456)',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+                const SizedBox(height: 28),
+                // 6-Box Mobile-Friendly OTP Input (supports paste & SMS autofill)
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(6, (i) {
+                        final text = _otpCtrl.text;
+                        final char = i < text.length ? text[i] : '';
+                        final isFocused = i == text.length;
+                        return Container(
+                          width: 46,
+                          height: 54,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isFocused ? AppColors.accent : Colors.white.withValues(alpha: 0.35),
+                              width: isFocused ? 2 : 1,
+                            ),
+                          ),
+                          child: Text(
+                            char,
+                            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                          ),
+                        );
+                      }),
+                    ),
+                    Opacity(
+                      opacity: 0.0,
+                      child: TextField(
+                        controller: _otpCtrl,
+                        autofocus: true,
+                        keyboardType: TextInputType.number,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        maxLength: 6,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Center(
+                  child: _resendSeconds > 0
+                      ? Text('Kirim ulang kode dalam ${_resendSeconds}s', style: const TextStyle(color: Colors.white70, fontSize: 12))
+                      : TextButton(
+                          onPressed: _startTimer,
+                          child: const Text('Kirim Ulang OTP', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 50,
+                  child: FilledButton(
+                    onPressed: _verifyOtp,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Verifikasi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class CompleteRegisterScreen extends StatefulWidget {
   const CompleteRegisterScreen({super.key, required this.contact, this.onSuccess});
 
@@ -179,7 +362,7 @@ class _CompleteRegisterScreenState extends State<CompleteRegisterScreen> {
   bool get _hasMin8 => _passwordController.text.length >= 8;
   bool get _hasUpper => _passwordController.text.contains(RegExp(r'[A-Z]'));
   bool get _hasDigit => _passwordController.text.contains(RegExp(r'[0-9]'));
-  bool get _hasSymbol => _passwordController.text.contains(RegExp(r'[@#$%&*]'));
+  bool get _hasSymbol => _passwordController.text.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>_\-+=]'));
 
   @override
   void dispose() {

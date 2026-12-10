@@ -16,6 +16,8 @@ Route::prefix('v1')->group(function () {
     // Autentikasi
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/send-otp', [AuthController::class, 'sendOtp']);
+    Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
 
     // Terproteksi Sanctum
     Route::middleware('auth:sanctum')->group(function () {
