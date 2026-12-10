@@ -1,15 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import 'profile_subpages.dart';
 import 'voucher_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.onLogout});
 
   final VoidCallback onLogout;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  int _tripCount = 0;
+  int _loyaltyPoints = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  Future<void> _loadStats() async {
+    if (!authState.isLoggedIn || authState.isCrew) return;
+    try {
+      final api = ApiClient()..setToken(authState.token);
+      final res = await api.get('/bookings');
+      final list = (res['data'] as List? ?? []).cast<Map<String, dynamic>>();
+      final paidTrips = list.where((b) => b['status'] == 'paid' || b['status'] == 'checked_in').length;
+      if (mounted) {
+        setState(() {
+          _tripCount = paidTrips;
+          _loyaltyPoints = paidTrips * 250;
+        });
+      }
+    } catch (_) {}
+  }
 
   void _showInfoSheet(BuildContext context, String title, String content) {
     showModalBottomSheet<void>(
@@ -128,16 +159,16 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               ),
                               if (!isCrew) ...[
-                                const Column(
+                                Column(
                                   children: [
-                                    Text('Loyalty Point', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                    Text('1.250', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                                    const Text('Loyalty Point', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                    Text('$_loyaltyPoints', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
                                   ],
                                 ),
-                                const Column(
+                                Column(
                                   children: [
-                                    Text('Perjalanan', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                    Text('4', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.accent)),
+                                    const Text('Perjalanan', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                    Text('$_tripCount', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.accent)),
                                   ],
                                 ),
                               ],
@@ -212,7 +243,7 @@ class ProfileScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                       onTap: () {
                         authState.logout();
-                        onLogout();
+                        widget.onLogout();
                       },
                       leading: const Icon(Icons.logout, color: AppColors.danger),
                       title: const Text('Keluar Akun', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
