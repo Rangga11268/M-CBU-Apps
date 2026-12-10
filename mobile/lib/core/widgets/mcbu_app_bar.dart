@@ -2,6 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 
+void showMcbuAlert(
+  BuildContext context, {
+  required String title,
+  required String message,
+  bool isError = false,
+  VoidCallback? onConfirm,
+}) {
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Row(
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            color: isError ? AppColors.danger : AppColors.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: isError ? AppColors.danger : AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: Text(message, style: const TextStyle(fontSize: 13, height: 1.4)),
+      actions: [
+        FilledButton(
+          onPressed: () {
+            Navigator.of(ctx).pop();
+            onConfirm?.call();
+          },
+          style: FilledButton.styleFrom(
+            backgroundColor: isError ? AppColors.danger : AppColors.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w700)),
+        ),
+      ],
+    ),
+  );
+}
+
 void showCsSupportSheet(BuildContext context, {String? bookingCode}) {
   const waNumber = '6281100001234'; // Dummy WA CS
   final msg = bookingCode != null ? 'Halo CS M-CBU, saya butuh bantuan untuk kode booking $bookingCode' : 'Halo CS M-CBU Apps, saya butuh bantuan';

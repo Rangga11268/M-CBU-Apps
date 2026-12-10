@@ -229,7 +229,15 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final (brand, fleet, dep, arr, busClass, price, seatsLeft) = filtered[i];
-                return Container(
+                final parts = dep.split(':');
+                final now = DateTime.now();
+                final depTime = DateTime(now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]))
+                    .add(Duration(days: _selectedDayOffset));
+                final isDeparted = depTime.isBefore(now);
+
+                return Opacity(
+                  opacity: isDeparted ? 0.65 : 1.0,
+                  child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
@@ -256,7 +264,14 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
                               Text('$fleet • $busClass', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                             ],
                           ),
-                          Text('Sisa $seatsLeft kursi', style: const TextStyle(fontSize: 12, color: AppColors.danger, fontWeight: FontWeight.w700)),
+                          Text(
+                            isDeparted ? 'Sudah Berangkat' : 'Sisa $seatsLeft kursi',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDeparted ? AppColors.textSecondary : AppColors.danger,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -310,29 +325,32 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
                             ],
                           ),
                           FilledButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => SeatSelectionScreen(
-                                    routeTitle: '${widget.origin ?? (brand == 'MGI' ? 'Bandung' : 'Sumedang')} → ${widget.destination ?? (brand == 'MGI' ? 'Bogor' : 'Kp. Rambutan')} ($dep)',
-                                    maxSeats: widget.passengerCount,
-                                    busClass: busClass,
-                                  ),
-                                ),
-                              );
-                            },
+                            onPressed: isDeparted
+                                ? null
+                                : () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => SeatSelectionScreen(
+                                          routeTitle: '${widget.origin ?? (brand == 'MGI' ? 'Bandung' : 'Sumedang')} → ${widget.destination ?? (brand == 'MGI' ? 'Bogor' : 'Kp. Rambutan')} ($dep)',
+                                          maxSeats: widget.passengerCount,
+                                          busClass: busClass,
+                                        ),
+                                      ),
+                                    );
+                                  },
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.accent,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Text('Pilih Kursi', style: TextStyle(fontWeight: FontWeight.w700)),
+                            child: Text(isDeparted ? 'Sudah Berangkat' : 'Pilih Kursi', style: const TextStyle(fontWeight: FontWeight.w700)),
                           ),
                         ],
                       ),
                     ],
                   ),
+                ),
                 );
               },
             ),

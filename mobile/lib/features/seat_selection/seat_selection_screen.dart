@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import '../../core/widgets/seat_painter.dart';
+import '../checkout/checkout_screen.dart';
 
 class SeatSelectionScreen extends StatefulWidget {
   const SeatSelectionScreen({
@@ -181,8 +182,14 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 onPressed: _selectedSeats.isEmpty
                     ? null
                     : () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Kursi dipilih: ${_selectedSeats.join(', ')} (Kunci 15 menit)')),
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CheckoutScreen(
+                              routeTitle: widget.routeTitle,
+                              seats: _selectedSeats.toList(),
+                              busClass: widget.busClass,
+                            ),
+                          ),
                         );
                       },
                 style: FilledButton.styleFrom(

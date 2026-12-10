@@ -61,6 +61,60 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta21/dist/js/tabler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+@if(session('success'))
+Swal.fire({
+    icon: 'success',
+    title: 'Berhasil',
+    text: @json(session('success')),
+    timer: 2600,
+    showConfirmButton: false,
+    toast: true,
+    position: 'top-end',
+});
+@endif
+
+@if(session('error'))
+Swal.fire({
+    icon: 'error',
+    title: 'Gagal',
+    text: @json(session('error')),
+    confirmButtonColor: '#0B4F36',
+});
+@endif
+
+@if($errors->any())
+Swal.fire({
+    icon: 'warning',
+    title: 'Periksa Input',
+    text: @json($errors->first()),
+    confirmButtonColor: '#0B4F36',
+});
+@endif
+
+document.querySelectorAll('form[onsubmit*="confirm("]').forEach((form) => {
+    const raw = form.getAttribute('onsubmit') || '';
+    const match = raw.match(/confirm\(['"](.+?)['"]\)/);
+    const message = match ? match[1] : 'Yakin ingin melanjutkan tindakan ini?';
+    form.removeAttribute('onsubmit');
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        Swal.fire({
+            title: 'Konfirmasi',
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DC2626',
+            cancelButtonColor: '#64748B',
+            confirmButtonText: 'Ya, Lanjutkan',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) form.submit();
+        });
+    });
+});
+</script>
 <script>
 document.querySelectorAll('form[data-realtime-filter]').forEach((form) => {
     let timer;
