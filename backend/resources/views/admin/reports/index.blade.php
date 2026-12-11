@@ -13,8 +13,11 @@
             <label class="form-label">Sampai Tanggal</label>
             <input type="date" name="end_date" value="{{ $endDate }}" class="form-control">
         </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-amber w-100">Filter Laporan</button>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-amber flex-fill">Filter Laporan</button>
+            <a href="{{ route('admin.reports.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-outline-success">
+                <i class="ti ti-download me-1"></i> Export CSV
+            </a>
         </div>
     </form>
 </div>

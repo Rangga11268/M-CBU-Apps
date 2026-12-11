@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/auth/auth_state.dart';
@@ -30,6 +31,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       await ApiClient().post('/auth/send-otp', {'contact': contact});
+    } on HttpException catch (e) {
+      if (mounted) showMcbuAlert(context, title: 'Gagal Daftar', message: e.message, isError: true);
+      return;
     } catch (_) {}
 
     if (!mounted) return;
@@ -372,17 +376,38 @@ class _CompleteRegisterScreenState extends State<CompleteRegisterScreen> {
     super.dispose();
   }
 
-  void _finishRegister() {
+  Future<void> _finishRegister() async {
     final name = _nameController.text.trim();
-    if (name.isEmpty || !_hasMin8 || !_hasUpper || !_hasDigit || !_hasSymbol) return;
-    if (_passwordController.text != _confirmController.text) return;
+    if (name.isEmpty || !_hasMin8 || !_hasUpper || !_hasDigit || !_hasSymbol) {
+      showMcbuAlert(context, title: 'Data Belum Valid', message: 'Lengkapi nama dan semua syarat kata sandi.', isError: true);
+      return;
+    }
+    if (_passwordController.text != _confirmController.text) {
+      showMcbuAlert(context, title: 'Kata Sandi Tidak Cocok', message: 'Konfirmasi kata sandi harus sama.', isError: true);
+      return;
+    }
+
+    String token = 'demo-sanctum-token';
+    try {
+      final res = await ApiClient().post('/auth/register', {
+        'name': name,
+        'email': widget.contact,
+        'phone': '081234567890',
+        'password': _passwordController.text,
+      });
+      token = res['token']?.toString() ?? token;
+    } on HttpException catch (e) {
+      if (mounted) showMcbuAlert(context, title: 'Registrasi Gagal', message: e.message, isError: true);
+      return;
+    } catch (_) {}
 
     authState.login(
       name: name,
       email: widget.contact,
-      token: 'demo-sanctum-token',
+      token: token,
     );
 
+    if (!mounted) return;
     if (widget.onSuccess != null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       widget.onSuccess!();

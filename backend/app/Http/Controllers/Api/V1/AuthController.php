@@ -67,6 +67,11 @@ class AuthController extends Controller
     public function sendOtp(Request $request): JsonResponse
     {
         $validated = $request->validate(['contact' => ['required', 'string', 'max:120']]);
+
+        if (User::where('email', $validated['contact'])->exists()) {
+            return response()->json(['message' => 'Email sudah terdaftar. Silakan masuk.'], 422);
+        }
+
         $otp = '123456'; // Demo OTP
         Cache::put('otp:' . $validated['contact'], $otp, now()->addMinutes(5));
 

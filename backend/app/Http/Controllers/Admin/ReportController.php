@@ -8,6 +8,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -56,5 +57,38 @@ class ReportController extends Controller
             'startDate',
             'endDate'
         ));
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', now()->toDateString());
+        $range = ["{$startDate} 00:00:00", "{$endDate} 23:59:59"];
+
+        $bookings = Booking::with(['user', 'schedule.route', 'schedule.bus'])
+            ->whereIn('status', ['paid', 'checked_in'])
+            ->whereBetween('created_at', $range)
+            ->latest()
+            ->get();
+
+        $filename = "laporan-transaksi-{$startDate}-sd-{$endDate}.csv";
+
+        return response()->streamDownload(function () use ($bookings) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Kode Booking', 'Tanggal', 'Penumpang', 'Rute', 'Bus', 'Total (Rp)', 'Status']);
+            foreach ($bookings as $b) {
+                $route = $b->schedule?->route ? "{$b->schedule->route->origin_city} - {$b->schedule->route->destination_city}" : '-';
+                fputcsv($out, [
+                    $b->booking_code,
+                    $b->created_at?->format('Y-m-d H:i'),
+                    $b->user?->name ?? '-',
+                    $route,
+                    $b->schedule?->bus?->code ?? '-',
+                    $b->total_amount,
+                    $b->status,
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
     }
 }

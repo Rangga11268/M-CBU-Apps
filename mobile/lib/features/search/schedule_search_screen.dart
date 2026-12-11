@@ -24,6 +24,13 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
   String _brandFilter = 'Semua';
   String _classFilter = 'Semua';
   bool _sortByLowestPrice = true;
+  final _searchCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   static const _sampleSchedules = [
     ('MGI', 'MGI-01', '06:00', '09:00', 'AC Bisnis 2-2', 95000, 12),
@@ -45,6 +52,26 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
             children: [
               const Text('Filter & Urutkan', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
               const SizedBox(height: 16),
+              const Text('Operator PO', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: ['Semua', 'MGI', 'CBU'].map((b) {
+                  final active = _brandFilter == b;
+                  return ChoiceChip(
+                    label: Text(b == 'Semua' ? 'Semua PO' : b),
+                    selected: active,
+                    selectedColor: AppColors.primary,
+                    checkmarkColor: Colors.white,
+                    labelStyle: TextStyle(color: active ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600),
+                    onSelected: (_) {
+                      setState(() => _brandFilter = b);
+                      setModalState(() {});
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
               const Text('Kelas Bus', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Wrap(
@@ -98,9 +125,14 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final q = _searchCtrl.text.trim().toLowerCase();
     final filtered = _sampleSchedules.where((s) {
       if (_brandFilter != 'Semua' && s.$1 != _brandFilter) return false;
       if (_classFilter != 'Semua' && s.$5 != _classFilter) return false;
+      if (q.isNotEmpty) {
+        final hay = '${s.$1} ${s.$2} ${s.$5} ${widget.origin ?? ''} ${widget.destination ?? ''}'.toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
       return s.$7 >= widget.passengerCount;
     }).toList();
 
@@ -117,84 +149,74 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
       appBar: McbuAppBar(title: title),
       body: Column(
         children: [
-          // Modern Date Strip
+          // Modern Date Strip (Full-width proportional 5 columns)
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-            child: SizedBox(
-              height: 58,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: 5,
-                itemBuilder: (_, i) {
-                  final date = DateTime.now().add(Duration(days: i));
-                  final active = _selectedDayOffset == i;
-                  final dayLabel = i == 0 ? 'Hari Ini' : (i == 1 ? 'Besok' : 'H+$i');
-                  return GestureDetector(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Row(
+              children: List.generate(5, (i) {
+                final date = DateTime.now().add(Duration(days: i));
+                final active = _selectedDayOffset == i;
+                final dayLabel = i == 0 ? 'Hari Ini' : (i == 1 ? 'Besok' : 'H+$i');
+                return Expanded(
+                  child: GestureDetector(
                     onTap: () => setState(() => _selectedDayOffset = i),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      margin: EdgeInsets.only(right: i < 4 ? 8 : 0),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: active ? AppColors.primary : AppColors.background,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: active ? AppColors.primary : AppColors.border),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.5 : 1),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(dayLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: active ? Colors.white70 : AppColors.textSecondary)),
+                          const SizedBox(height: 2),
                           Text('${date.day}/${date.month}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? Colors.white : AppColors.textPrimary)),
                         ],
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              }),
             ),
           ),
-          // Modern Segmented PO Switcher + Filter Sheet Button
+          // Search Bar + Filter Modal Button
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Row(
               children: [
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.all(4),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
-                      children: ['Semua', 'MGI', 'CBU'].map((b) {
-                        final active = _brandFilter == b;
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () => setState(() => _brandFilter = b),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              decoration: BoxDecoration(
-                                color: active ? Colors.white : Colors.transparent,
-                                borderRadius: BorderRadius.circular(9),
-                                boxShadow: active
-                                    ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4)]
-                                    : null,
-                              ),
-                              child: Text(
-                                b == 'Semua' ? 'Semua PO' : b,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: active ? AppColors.primary : AppColors.textSecondary,
-                                ),
-                              ),
+                      children: [
+                        const Icon(Icons.search_rounded, size: 18, color: AppColors.textSecondary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchCtrl,
+                            onChanged: (_) => setState(() {}),
+                            style: const TextStyle(fontSize: 13),
+                            decoration: const InputDecoration(
+                              hintText: 'Cari armada, PO, atau kelas...',
+                              hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                              border: InputBorder.none,
+                              isDense: true,
                             ),
                           ),
-                        );
-                      }).toList(),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -203,17 +225,22 @@ class _ScheduleSearchScreenState extends State<ScheduleSearchScreen> {
                   onTap: _openFilterSheet,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: _classFilter != 'Semua' ? AppColors.primary.withValues(alpha: 0.1) : AppColors.background,
+                      color: (_brandFilter != 'Semua' || _classFilter != 'Semua')
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppColors.background,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _classFilter != 'Semua' ? AppColors.primary : AppColors.border),
+                      border: Border.all(
+                        color: (_brandFilter != 'Semua' || _classFilter != 'Semua') ? AppColors.primary : AppColors.border,
+                      ),
                     ),
                     child: const Row(
                       children: [
                         Icon(Icons.tune_rounded, size: 18, color: AppColors.primary),
-                        SizedBox(width: 4),
-                        Text('Filter', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        SizedBox(width: 6),
+                        Text('Filter', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       ],
                     ),
                   ),

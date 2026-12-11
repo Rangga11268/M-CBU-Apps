@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/auth/auth_state.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mcbu_app_bar.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -44,8 +46,14 @@ class _LoginScreenState extends State<LoginScreen> {
       token = res['token']?.toString() ?? token;
       name = res['user']?['name']?.toString() ?? name;
       role = res['user']?['role']?.toString() ?? role;
+    } on HttpException catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        showMcbuAlert(context, title: 'Login Gagal', message: e.message, isError: true);
+      }
+      return;
     } catch (_) {
-      // Fallback offline
+      // Fallback jika server offline saat demo
     }
 
     authState.login(

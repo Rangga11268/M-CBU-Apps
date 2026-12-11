@@ -67,11 +67,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return '$m:$s';
   }
 
-  void _applyPromo() {
+  Future<void> _applyPromo() async {
     final code = _promoCtrl.text.trim().toUpperCase();
     if (code.isEmpty) return;
-    setState(() => _discount = 15000);
-    showMcbuAlert(context, title: 'Promo Diterapkan', message: 'Kode $code berhasil diterapkan (potongan Rp15.000).');
+    try {
+      final res = await ApiClient().get('/promos');
+      final list = (res['data'] as List?) ?? [];
+      final match = list.cast<Map>().where((p) => (p['code']?.toString().toUpperCase() ?? '') == code).firstOrNull;
+      if (!mounted) return;
+      if (match == null) {
+        setState(() => _discount = 0);
+        showMcbuAlert(context, title: 'Kode Tidak Valid', message: 'Kode promo "$code" tidak ditemukan atau sudah berakhir.', isError: true);
+        return;
+      }
+      final disc = (match['discount_amount'] as num?)?.toInt() ?? 15000;
+      setState(() => _discount = disc);
+      showMcbuAlert(context, title: 'Promo Diterapkan', message: 'Kode $code berhasil diterapkan (potongan Rp${disc ~/ 1000}.000).');
+    } catch (_) {
+      if (!mounted) return;
+      showMcbuAlert(context, title: 'Gagal Memeriksa Promo', message: 'Tidak dapat memvalidasi kode promo saat ini.', isError: true);
+    }
   }
 
   Future<void> _payNow() async {

@@ -69,6 +69,12 @@
                         <span class="nav-link-title">Laporan</span>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <a class="nav-link py-2" href="{{ route('admin.users.index') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-users"></i></span>
+                        <span class="nav-link-title">Pengguna & Kru</span>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
                     <a class="nav-link py-2" href="{{ route('admin.profile.edit') }}">
                         <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-user-cog"></i></span>

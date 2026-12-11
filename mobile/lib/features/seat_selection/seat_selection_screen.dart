@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import '../../core/widgets/seat_painter.dart';
@@ -10,11 +11,13 @@ class SeatSelectionScreen extends StatefulWidget {
     required this.routeTitle,
     required this.maxSeats,
     this.busClass = 'AC Bisnis 2-2',
+    this.scheduleId,
   });
 
   final String routeTitle;
   final int maxSeats;
   final String busClass;
+  final int? scheduleId;
 
   @override
   State<SeatSelectionScreen> createState() => _SeatSelectionScreenState();
@@ -24,6 +27,41 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   final Set<String> _selectedSeats = {};
   final Set<String> _occupiedSeats = {};
   final Set<String> _femaleSeats = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.scheduleId != null) {
+      _loadOccupiedSeats();
+    }
+  }
+
+  Future<void> _loadOccupiedSeats() async {
+    try {
+      final res = await ApiClient().get('/schedules/${widget.scheduleId}/seats');
+      final list = (res['occupied_seats'] as List?) ?? [];
+      if (!mounted) return;
+      setState(() {
+        _occupiedSeats.clear();
+        _femaleSeats.clear();
+        for (final item in list) {
+          if (item is Map) {
+            final seat = item['seat_number']?.toString();
+            final gender = item['passenger_gender']?.toString();
+            if (seat != null && seat.isNotEmpty) {
+              if (gender == 'P') {
+                _femaleSeats.add(seat);
+              } else {
+                _occupiedSeats.add(seat);
+              }
+            }
+          }
+        }
+      });
+    } catch (_) {
+      // Abaikan jika gagal memuat, tetap tampilkan denah kursi
+    }
+  }
 
   void _toggleSeat(String seat) {
     setState(() {
