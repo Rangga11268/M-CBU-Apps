@@ -36,6 +36,11 @@ class UserController extends Controller
         return view('admin.users.index', compact('users', 'role', 'search', 'counts'));
     }
 
+    public function create(): View
+    {
+        return view('admin.users.create');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -56,6 +61,11 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'Akun pengguna berhasil ditambahkan.');
+    }
+
+    public function edit(User $user): View
+    {
+        return view('admin.users.edit', compact('user'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
