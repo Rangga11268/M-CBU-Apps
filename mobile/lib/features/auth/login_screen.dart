@@ -4,6 +4,7 @@ import '../../core/auth/auth_state.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -215,39 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {
-                        final emailCtrl = TextEditingController();
-                        showDialog<void>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Lupa Kata Sandi'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text('Masukkan email akun Anda untuk menerima kode reset kata sandi (simulasi).', style: TextStyle(fontSize: 13)),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: emailCtrl,
-                                  keyboardType: TextInputType.emailAddress,
-                                  decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Batal')),
-                              FilledButton(
-                                onPressed: () {
-                                  final email = emailCtrl.text.trim();
-                                  Navigator.of(ctx).pop();
-                                  if (email.isNotEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Instruksi reset kata sandi dikirim ke $email.')),
-                                    );
-                                  }
-                                },
-                                child: const Text('Kirim'),
-                              ),
-                            ],
-                          ),
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
                         );
                       },
                       child: const Text('Lupa kata sandi ?', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),

@@ -20,6 +20,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/send-otp', [AuthController::class, 'sendOtp']);
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
+    Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/auth/check-email', [AuthController::class, 'checkEmail']);
 
     // Terproteksi Sanctum
     Route::middleware('auth:sanctum')->group(function () {
