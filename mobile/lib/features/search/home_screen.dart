@@ -43,11 +43,31 @@ class _HomeScreenState extends State<HomeScreen> {
   int _passengerCount = 1;
   bool _isRoundTrip = false;
   List<Map<String, dynamic>> _promos = [];
+  List<Map<String, dynamic>> _popularSchedules = [];
+  bool _loadingSchedules = true;
+  List<(String, String, String)> _recentRoutes = [
+    ('MGI', 'Bandung', 'Bogor'),
+    ('CBU', 'Sumedang', 'Kp. Rambutan'),
+  ];
 
   @override
   void initState() {
     super.initState();
     _loadPromos();
+    _loadPopularSchedules();
+  }
+
+  Future<void> _loadPopularSchedules() async {
+    try {
+      final res = await ApiClient().get('/schedules');
+      final list = (res['data'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      if (mounted && list.isNotEmpty) {
+        setState(() => _popularSchedules = list.take(3).toList());
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingSchedules = false);
+    }
   }
 
   Future<void> _loadPromos() async {
@@ -485,53 +505,81 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 86,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        children: [
-                          _RecentRouteCard(
-                            brand: 'MGI',
-                            origin: 'Bandung',
-                            destination: 'Bogor',
-                            onTap: () => setState(() {
-                              _origin = 'Bandung';
-                              _destination = 'Bogor';
-                            }),
-                          ),
-                          const SizedBox(width: 12),
-                          _RecentRouteCard(
-                            brand: 'CBU',
-                            origin: 'Sumedang',
-                            destination: 'Kp. Rambutan',
-                            onTap: () => setState(() {
-                              _origin = 'Sumedang';
-                              _destination = 'Kp. Rambutan';
-                            }),
-                          ),
-                        ],
+                        children: _recentRoutes.map((r) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: _RecentRouteCard(
+                              brand: r.$1,
+                              origin: r.$2,
+                              destination: r.$3,
+                              onTap: () => setState(() {
+                                _origin = r.$2;
+                                _destination = r.$3;
+                              }),
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ),
                     const SizedBox(height: 24),
                     const Text('Jadwal Populer Hari Ini', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     const SizedBox(height: 10),
-                    _SchedulePreviewCard(
-                      brand: 'MGI',
-                      route: 'Bandung → Bogor',
-                      time: '06:00 • 3j 00m',
-                      busClass: 'AC Bisnis 2-2',
-                      price: 'Rp95.000',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SeatSelectionScreen(routeTitle: 'Bandung → Bogor', maxSeats: 1)),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _SchedulePreviewCard(
-                      brand: 'CBU',
-                      route: 'Sumedang → Kp. Rambutan',
-                      time: '07:00 • 3j 30m',
-                      busClass: 'AC Bisnis 2-2',
-                      price: 'Rp100.000',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SeatSelectionScreen(routeTitle: 'Sumedang → Kp. Rambutan', maxSeats: 1)),
-                      ),
-                    ),
+                    if (_loadingSchedules)
+                      const Text('Memuat jadwal terbaru...', style: TextStyle(color: AppColors.textSecondary, fontSize: 13))
+                    else if (_popularSchedules.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            Image.asset('assets/icons/empty_schedule.jpg', width: 96, height: 96, fit: BoxFit.contain),
+                            const SizedBox(height: 10),
+                            const Text('Belum Ada Jadwal Hari Ini', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Silakan pilih tanggal lain atau cari rute di atas.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      ..._popularSchedules.map((s) {
+                        final bus = s['bus'] as Map<String, dynamic>?;
+                        final route = s['route'] as Map<String, dynamic>?;
+                        final brand = bus?['operator_brand']?.toString() ?? 'MGI';
+                        final origin = route?['origin_city']?.toString() ?? 'Bandung';
+                        final dest = route?['destination_city']?.toString() ?? 'Bogor';
+                        final dep = s['departure_at']?.toString() ?? '';
+                        final time = dep.length >= 16 ? dep.substring(11, 16) : '06:00';
+                        final busClass = bus?['bus_class']?.toString() ?? 'AC Bisnis 2-2';
+                        final price = (s['price'] as num?)?.toInt() ?? 95000;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _SchedulePreviewCard(
+                            brand: brand,
+                            route: '$origin → $dest',
+                            time: '$time WIB',
+                            busClass: busClass,
+                            price: 'Rp$price',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => SeatSelectionScreen(
+                                  routeTitle: '$origin → $dest',
+                                  maxSeats: 1,
+                                  busClass: busClass,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     const SizedBox(height: 24),
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -699,18 +747,24 @@ class _RecentRouteCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        width: 190,
-        padding: const EdgeInsets.all(12),
+        width: 224,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: (brand == 'MGI' ? AppColors.primary : AppColors.accent).withValues(alpha: 0.06),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: (brand == 'MGI' ? AppColors.primary : AppColors.accent).withValues(alpha: 0.25)),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            BrandBadge(brand: brand),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                BrandBadge(brand: brand),
+                const Text('Pakai ›', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.accent)),
+              ],
+            ),
             Text(
               '$origin → $destination',
               maxLines: 1,
