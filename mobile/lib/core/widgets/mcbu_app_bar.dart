@@ -53,7 +53,7 @@ void showMcbuAlert(
 }
 
 void showCsSupportSheet(BuildContext context, {String? bookingCode}) {
-  const waNumber = '6281100001234'; // Dummy WA CS
+  const waNumber = '6285195909137'; // WA CS Resmi MGI-CBU
   final msg = bookingCode != null ? 'Halo CS M-CBU, saya butuh bantuan untuk kode booking $bookingCode' : 'Halo CS M-CBU Apps, saya butuh bantuan';
   final waUrl = 'https://wa.me/$waNumber?text=${Uri.encodeComponent(msg)}';
 
@@ -89,7 +89,7 @@ void showCsSupportSheet(BuildContext context, {String? bookingCode}) {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.chat_rounded, size: 18),
-              label: const Text('Hubungi WhatsApp CS (Dummy)', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: const Text('Hubungi WhatsApp CS', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ),
         ],

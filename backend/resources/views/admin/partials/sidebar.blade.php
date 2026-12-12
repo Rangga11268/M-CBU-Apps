@@ -61,6 +61,12 @@
                         <span class="nav-link-title">Rute &amp; Titik Agen</span>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.counters.*') ? 'active' : '' }}">
+                    <a class="nav-link py-2" href="{{ route('admin.counters.index') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-building-store"></i></span>
+                        <span class="nav-link-title">Loket &amp; Agen</span>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}">
                     <a class="nav-link py-2" href="{{ route('admin.schedules.index') }}">
                         <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-calendar-time"></i></span>

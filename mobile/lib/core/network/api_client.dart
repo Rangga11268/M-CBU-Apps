@@ -21,6 +21,10 @@ class ApiClient {
     return _request('POST', path, body: body);
   }
 
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) async {
+    return _request('PUT', path, body: body);
+  }
+
   Future<Map<String, dynamic>> _request(
     String method,
     String path, {

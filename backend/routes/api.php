@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
     // Terproteksi Sanctum
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::put('/auth/password', [AuthController::class, 'updatePassword']);
 
         Route::get('/bookings', [BookingController::class, 'index']);
         Route::post('/bookings', [BookingController::class, 'store']);

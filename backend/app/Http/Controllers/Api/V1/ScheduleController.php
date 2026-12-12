@@ -35,20 +35,12 @@ class ScheduleController extends Controller
 
     public function stops(): JsonResponse
     {
-        $stops = \App\Models\RouteStop::with('route:id,origin_city,destination_city,is_active')
-            ->whereHas('route', fn ($q) => $q->where('is_active', true))
-            ->orderBy('stop_name')
-            ->get()
-            ->unique('stop_name')
-            ->values()
-            ->map(fn ($s) => [
-                'id' => $s->id,
-                'stop_name' => $s->stop_name,
-                'stop_type' => $s->stop_type,
-                'city' => $s->stop_type === 'pickup' ? $s->route->origin_city : $s->route->destination_city,
-            ]);
+        $counters = \App\Models\Counter::where('is_active', true)
+            ->orderBy('brand')
+            ->orderBy('city')
+            ->get(['id', 'brand', 'name', 'city', 'address', 'open_hours', 'phone']);
 
-        return response()->json(['data' => $stops]);
+        return response()->json(['data' => $counters]);
     }
 
     public function notifications(Request $request): JsonResponse

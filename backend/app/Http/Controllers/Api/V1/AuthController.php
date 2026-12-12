@@ -97,4 +97,18 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'OTP terverifikasi.']);
     }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return response()->json(['message' => 'Password berhasil diperbarui.']);
+    }
 }

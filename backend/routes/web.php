@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\BusController;
+use App\Http\Controllers\Admin\CounterController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PromoController;
@@ -31,6 +32,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/buses/{bus}', [BusController::class, 'destroy'])->name('buses.destroy');
 
         Route::get('/routes', [RouteController::class, 'index'])->name('routes.index');
+        Route::get('/counters', [CounterController::class, 'index'])->name('counters.index');
+        Route::get('/counters/create', [CounterController::class, 'create'])->name('counters.create');
+        Route::post('/counters', [CounterController::class, 'store'])->name('counters.store');
+        Route::get('/counters/{counter}/edit', [CounterController::class, 'edit'])->name('counters.edit');
+        Route::put('/counters/{counter}', [CounterController::class, 'update'])->name('counters.update');
+        Route::patch('/counters/{counter}/toggle', [CounterController::class, 'toggle'])->name('counters.toggle');
+        Route::delete('/counters/{counter}', [CounterController::class, 'destroy'])->name('counters.destroy');
         Route::get('/routes/create', [RouteController::class, 'create'])->name('routes.create');
         Route::post('/routes', [RouteController::class, 'store'])->name('routes.store');
         Route::get('/routes/{route}/edit', [RouteController::class, 'edit'])->name('routes.edit');

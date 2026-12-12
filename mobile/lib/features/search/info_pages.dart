@@ -166,10 +166,14 @@ class _CounterListScreenState extends State<CounterListScreen> {
       if (mounted && list.isNotEmpty) {
         setState(() {
           _apiCounters = list.map((s) {
+            final brand = s['brand']?.toString() ?? 'MGI';
+            final name = s['name']?.toString() ?? s['stop_name']?.toString() ?? '-';
             final city = s['city']?.toString() ?? '-';
-            final typeLabel = s['stop_type'] == 'pickup' ? 'Titik Naik' : 'Titik Turun';
-            final brand = city.contains('Sumedang') || city.contains('Cikarang') || city.contains('Bekasi') ? 'CBU' : 'MGI';
-            return (brand, s['stop_name']?.toString() ?? '-', '$typeLabel • $city', '04:00 – 22:00 WIB', '0811-2233-4455');
+            final address = s['address']?.toString();
+            final loc = (address != null && address.isNotEmpty) ? '$address • $city' : city;
+            final hours = s['open_hours']?.toString() ?? '04:00 – 22:00 WIB';
+            final phone = s['phone']?.toString() ?? '+62 851-9590-9137';
+            return (brand, name, loc, hours, phone);
           }).toList();
         });
       }

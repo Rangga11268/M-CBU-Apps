@@ -4,6 +4,7 @@ import '../../core/auth/auth_state.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
+import 'change_password_screen.dart';
 import 'profile_subpages.dart';
 import 'voucher_screen.dart';
 
@@ -158,20 +159,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
                                 ),
                               ),
-                              if (!isCrew) ...[
-                                Column(
-                                  children: [
-                                    const Text('Loyalty Point', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                    Text('$_loyaltyPoints', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                                  ],
-                                ),
+                              if (!isCrew)
                                 Column(
                                   children: [
                                     const Text('Perjalanan', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                                     Text('$_tripCount', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.accent)),
                                   ],
                                 ),
-                              ],
                               const Icon(Icons.chevron_right, color: AppColors.textSecondary),
                             ],
                           ),
@@ -189,6 +183,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppColors.surface,
                   child: Column(
                     children: [
+                      ListTile(
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                        leading: const Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 22),
+                        title: const Text('Ubah Password', style: TextStyle(fontWeight: FontWeight.w600)),
+                        trailing: const Icon(Icons.chevron_right),
+                      ),
+                      const Divider(height: 1),
                       ListTile(
                         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SavedPassengersScreen())),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
