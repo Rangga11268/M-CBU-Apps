@@ -1,3 +1,20 @@
+<style>
+    #sidebar-menu .nav-link {
+        border-radius: 8px;
+        margin: 0 8px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    #sidebar-menu .nav-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+    #sidebar-menu .nav-item.active .nav-link {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-weight: 600;
+        border-left: 3px solid #f59f00;
+    }
+</style>
 <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark" data-bs-theme="dark">
     <div class="container-fluid">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,13 +101,7 @@
             </ul>
 
             <div class="mt-auto p-3 border-top border-white border-opacity-10">
-                <div class="rounded-2 p-2 mb-3" style="background: rgba(255,255,255,0.08);">
-                    <div class="d-flex align-items-center gap-2 text-white fw-semibold">
-                        <span class="status-dot status-dot-animated bg-success"></span>
-                        API v1 Aktif
-                    </div>
-                    <div class="text-white-50 mt-1">{{ auth()->user()->name ?? 'Admin MGI-CBU' }}</div>
-                </div>
+                <div class="text-white-50 mb-3 px-1 small">{{ auth()->user()->name ?? 'Admin MGI-CBU' }}</div>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" class="btn btn-outline-light w-100">
