@@ -14,13 +14,26 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $role = $request->query('role');
+        $search = trim((string) $request->query('q', ''));
+
         $users = User::query()
             ->when($role, fn ($q) => $q->where('role', $role))
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
+                $sub->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            }))
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users', 'role'));
+        $counts = [
+            'admin' => User::where('role', 'admin')->count(),
+            'crew' => User::where('role', 'crew')->count(),
+            'passenger' => User::where('role', 'passenger')->count(),
+        ];
+
+        return view('admin.users.index', compact('users', 'role', 'search', 'counts'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,6 +56,32 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'Akun pengguna berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', "unique:users,email,{$user->id}"],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'role' => ['required', 'in:passenger,crew,admin'],
+            'password' => ['nullable', 'string', 'min:6'],
+        ]);
+
+        $payload = [
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'role' => $data['role'],
+        ];
+
+        if (!empty($data['password'])) {
+            $payload['password'] = Hash::make($data['password']);
+        }
+
+        $user->update($payload);
+
+        return redirect()->route('admin.users.index')->with('success', 'Data akun berhasil diperbarui.');
     }
 
     public function destroy(User $user): RedirectResponse

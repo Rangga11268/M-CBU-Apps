@@ -52,6 +52,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reports/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/promos', [PromoController::class, 'index'])->name('promos.index');
         Route::get('/promos/create', [PromoController::class, 'create'])->name('promos.create');
