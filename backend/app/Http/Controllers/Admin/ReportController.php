@@ -55,12 +55,12 @@ class ReportController extends Controller
             ->whereIn('bookings.status', ['paid', 'checked_in'])
             ->whereBetween('bookings.created_at', $range)
             ->select(
-                'buses.code',
+                'buses.fleet_code',
                 'buses.bus_class',
                 DB::raw('COUNT(bookings.id) as total_orders'),
                 DB::raw('SUM(bookings.total_amount) as revenue')
             )
-            ->groupBy('buses.id', 'buses.code', 'buses.bus_class')
+            ->groupBy('buses.id', 'buses.fleet_code', 'buses.bus_class')
             ->orderByDesc('revenue')
             ->get();
 
@@ -106,7 +106,7 @@ class ReportController extends Controller
                     $b->created_at?->format('Y-m-d H:i'),
                     $b->user?->name ?? '-',
                     $route,
-                    $b->schedule?->bus?->code ?? '-',
+                    $b->schedule?->bus?->fleet_code ?? '-',
                     $b->total_amount,
                     $b->status,
                 ]);

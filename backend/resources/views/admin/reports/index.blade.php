@@ -101,7 +101,7 @@
                         @forelse($byBus as $bus)
                             <tr>
                                 <td>
-                                    <div class="fw-bold">{{ $bus->code }}</div>
+                                    <div class="fw-bold">{{ $bus->fleet_code }}</div>
                                     <div class="text-muted small">{{ $bus->bus_class }}</div>
                                 </td>
                                 <td class="text-center">{{ $bus->total_orders }}</td>
@@ -142,7 +142,7 @@
                         <td>{{ $trx->user?->name ?? '-' }}</td>
                         <td>
                             <div>{{ $trx->schedule?->route ? $trx->schedule->route->origin_city . ' → ' . $trx->schedule->route->destination_city : '-' }}</div>
-                            <div class="text-muted small">{{ $trx->schedule?->bus?->code ?? '-' }}</div>
+                            <div class="text-muted small">{{ $trx->schedule?->bus?->fleet_code ?? '-' }}</div>
                         </td>
                         <td>
                             @php
