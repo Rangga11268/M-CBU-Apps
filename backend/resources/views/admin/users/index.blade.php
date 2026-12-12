@@ -85,8 +85,8 @@
                         <span class="badge {{ $roleLabel[1] }}">{{ $roleLabel[0] }}</span>
                     </td>
                     <td class="text-end">
-                        <div class="btn-group btn-group-sm">
-                            <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-outline-secondary">Edit</a>
+                        <div class="btn-list flex-nowrap justify-content-end">
+                            <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-outline-primary">Edit</a>
                             @if($u->id !== auth()->id())
                             <form method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit="return confirm('Hapus akun {{ $u->name }}?')">
                                 @csrf
