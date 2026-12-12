@@ -49,11 +49,34 @@ class ReportController extends Controller
             ->groupBy('payment_method')
             ->pluck('total', 'payment_method');
 
+        $byBus = Booking::query()
+            ->join('schedules', 'bookings.schedule_id', '=', 'schedules.id')
+            ->join('buses', 'schedules.bus_id', '=', 'buses.id')
+            ->whereIn('bookings.status', ['paid', 'checked_in'])
+            ->whereBetween('bookings.created_at', $range)
+            ->select(
+                'buses.code',
+                'buses.bus_class',
+                DB::raw('COUNT(bookings.id) as total_orders'),
+                DB::raw('SUM(bookings.total_amount) as revenue')
+            )
+            ->groupBy('buses.id', 'buses.code', 'buses.bus_class')
+            ->orderByDesc('revenue')
+            ->get();
+
+        $transactions = Booking::with(['user', 'schedule.route', 'schedule.bus'])
+            ->whereBetween('created_at', $range)
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
         return view('admin.reports.index', compact(
             'summary',
             'byRoute',
+            'byBus',
             'byStatus',
             'byPaymentMethod',
+            'transactions',
             'startDate',
             'endDate'
         ));
