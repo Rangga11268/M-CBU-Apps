@@ -32,60 +32,162 @@ class _NavIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final primary = active ? AppColors.primary : AppColors.textSecondary;
-    final accent = active ? AppColors.primary.withValues(alpha: 0.16) : Colors.transparent;
-    final stroke = Paint()
-      ..color = primary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final fillAccent = Paint()..color = accent;
-
     final w = size.width;
     final h = size.height;
 
+    final primary = active ? AppColors.primary : AppColors.textSecondary;
+    final secondary = active ? AppColors.accent : AppColors.textSecondary.withValues(alpha: 0.45);
+    final depthColor = active
+        ? AppColors.primary.withValues(alpha: 0.22)
+        : AppColors.textSecondary.withValues(alpha: 0.14);
+    final bodyFill = Paint()
+      ..color = active ? AppColors.primary.withValues(alpha: 0.14) : Colors.transparent;
+    final depthPaint = Paint()..color = depthColor;
+    final accentFill = Paint()..color = secondary;
+
+    final stroke = Paint()
+      ..color = primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
     switch (type) {
       case NavIconType.home:
-        final house = Path()
-          ..moveTo(w * 0.14, h * 0.46)
-          ..lineTo(w * 0.50, h * 0.16)
-          ..lineTo(w * 0.86, h * 0.46)
-          ..lineTo(w * 0.86, h * 0.84)
-          ..lineTo(w * 0.14, h * 0.84)
-          ..close();
-        if (active) {
-          canvas.drawPath(house, fillAccent);
-        }
-        canvas.drawPath(house, stroke);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, h * 0.56, w * 0.20, h * 0.28), const Radius.circular(3)),
-          Paint()..color = active ? AppColors.primary : AppColors.textSecondary,
+        // 3D depth shadow
+        final shadowBody = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.22, h * 0.46, w * 0.62, h * 0.40),
+          const Radius.circular(4),
         );
+        canvas.drawRRect(shadowBody, depthPaint);
+
+        // House body
+        final houseBody = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.19, h * 0.42, w * 0.62, h * 0.42),
+          const Radius.circular(4),
+        );
+        canvas.drawRRect(houseBody, bodyFill);
+        canvas.drawRRect(houseBody, stroke);
+
+        // Overhanging 3D roof
+        final roof = Path()
+          ..moveTo(w * 0.11, h * 0.46)
+          ..lineTo(w * 0.50, h * 0.15)
+          ..lineTo(w * 0.89, h * 0.46);
+        canvas.drawPath(roof, stroke);
+
+        // 3D Door
+        final door = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.41, h * 0.57, w * 0.18, h * 0.27),
+          const Radius.circular(3),
+        );
+        canvas.drawRRect(door, accentFill);
+
       case NavIconType.ticket:
-        final rect = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, h * 0.24, w * 0.72, h * 0.52), const Radius.circular(5));
-        if (active) {
-          canvas.drawRRect(rect, fillAccent);
+        Path buildTicketPath(double dx, double dy) {
+          final l = w * 0.11 + dx;
+          final r = w * 0.85 + dx;
+          final t = h * 0.22 + dy;
+          final b = h * 0.74 + dy;
+          final midY = (t + b) / 2;
+          final notch = h * 0.08;
+          return Path()
+            ..moveTo(l + 4, t)
+            ..lineTo(r - 4, t)
+            ..quadraticBezierTo(r, t, r, t + 4)
+            ..lineTo(r, midY - notch)
+            ..arcToPoint(Offset(r, midY + notch), radius: Radius.circular(notch), clockwise: false)
+            ..lineTo(r, b - 4)
+            ..quadraticBezierTo(r, b, r - 4, b)
+            ..lineTo(l + 4, b)
+            ..quadraticBezierTo(l, b, l, b - 4)
+            ..lineTo(l, midY + notch)
+            ..arcToPoint(Offset(l, midY - notch), radius: Radius.circular(notch), clockwise: false)
+            ..lineTo(l, t + 4)
+            ..quadraticBezierTo(l, t, l + 4, t)
+            ..close();
         }
-        canvas.drawRRect(rect, stroke);
-        canvas.drawLine(Offset(w * 0.38, h * 0.26), Offset(w * 0.38, h * 0.74), stroke);
-        canvas.drawCircle(Offset(w * 0.62, h * 0.50), w * 0.08, Paint()..color = primary);
+
+        // 3D depth shadow
+        canvas.drawPath(buildTicketPath(w * 0.04, h * 0.05), depthPaint);
+
+        // Main notched ticket body
+        final ticketPath = buildTicketPath(0, 0);
+        canvas.drawPath(ticketPath, bodyFill);
+        canvas.drawPath(ticketPath, stroke);
+
+        // Perforated tear line
+        for (double y = 0.28; y <= 0.64; y += 0.12) {
+          canvas.drawLine(Offset(w * 0.35, h * y), Offset(w * 0.35, h * (y + 0.06)), stroke);
+        }
+
+        // Detail lines (mini barcode/info on right stub)
+        final detailPaint = Paint()
+          ..color = secondary
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(w * 0.45, h * 0.38), Offset(w * 0.73, h * 0.38), detailPaint);
+        canvas.drawLine(Offset(w * 0.45, h * 0.49), Offset(w * 0.67, h * 0.49), detailPaint);
+        canvas.drawLine(Offset(w * 0.45, h * 0.60), Offset(w * 0.60, h * 0.60), detailPaint);
+
       case NavIconType.profile:
-        if (active) {
-          canvas.drawCircle(Offset(w * 0.50, h * 0.36), w * 0.17, fillAccent);
-        }
-        canvas.drawCircle(Offset(w * 0.50, h * 0.36), w * 0.17, stroke);
-        final body = Path()
-          ..moveTo(w * 0.20, h * 0.84)
-          ..quadraticBezierTo(w * 0.50, h * 0.58, w * 0.80, h * 0.84);
-        canvas.drawPath(body, stroke);
+        // 3D depth for head & bust
+        canvas.drawCircle(Offset(w * 0.53, h * 0.36), w * 0.17, depthPaint);
+        final shadowBust = Path()
+          ..moveTo(w * 0.21, h * 0.86)
+          ..quadraticBezierTo(w * 0.53, h * 0.60, w * 0.85, h * 0.86)
+          ..close();
+        canvas.drawPath(shadowBust, depthPaint);
+
+        // Head
+        canvas.drawCircle(Offset(w * 0.50, h * 0.33), w * 0.17, bodyFill);
+        canvas.drawCircle(Offset(w * 0.50, h * 0.33), w * 0.17, stroke);
+
+        // Bust
+        final bust = Path()
+          ..moveTo(w * 0.18, h * 0.83)
+          ..quadraticBezierTo(w * 0.50, h * 0.57, w * 0.82, h * 0.83)
+          ..close();
+        canvas.drawPath(bust, accentFill);
+        canvas.drawPath(bust, stroke);
+
       case NavIconType.scanner:
-        final box = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.18, h * 0.18, w * 0.64, h * 0.64), const Radius.circular(6));
-        if (active) {
-          canvas.drawRRect(box, fillAccent);
-        }
-        canvas.drawRRect(box, stroke);
-        canvas.drawLine(Offset(w * 0.24, h * 0.50), Offset(w * 0.76, h * 0.50), stroke);
+        // 3D inner pad
+        final innerPad = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.22, h * 0.22, w * 0.56, h * 0.56),
+          const Radius.circular(6),
+        );
+        canvas.drawRRect(innerPad, depthPaint);
+
+        // 4 Corner brackets
+        final c = w * 0.16;
+        final l = w * 0.34;
+        final r = w * 0.84;
+        final b = h * 0.84;
+        final brackets = Path()
+          ..moveTo(c, l)
+          ..lineTo(c, c)
+          ..lineTo(l, c)
+          ..moveTo(r - (l - c), c)
+          ..lineTo(r, c)
+          ..lineTo(r, l)
+          ..moveTo(c, b - (l - c))
+          ..lineTo(c, b)
+          ..lineTo(l, b)
+          ..moveTo(r - (l - c), b)
+          ..lineTo(r, b)
+          ..lineTo(r, b - (l - c));
+        canvas.drawPath(brackets, stroke);
+
+        // Scan laser line
+        canvas.drawLine(
+          Offset(w * 0.24, h * 0.50),
+          Offset(w * 0.76, h * 0.50),
+          Paint()
+            ..color = secondary
+            ..strokeWidth = 2.4
+            ..strokeCap = StrokeCap.round,
+        );
     }
   }
 

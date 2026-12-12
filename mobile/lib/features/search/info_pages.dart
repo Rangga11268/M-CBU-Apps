@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import 'schedule_search_screen.dart';
@@ -142,6 +143,7 @@ class CounterListScreen extends StatefulWidget {
 
 class _CounterListScreenState extends State<CounterListScreen> {
   String _brandFilter = 'Semua';
+  List<(String, String, String, String, String)> _apiCounters = [];
 
   static const _counters = [
     ('MGI', 'Terminal Leuwipanjang', 'Jl. Soekarno-Hatta, Bandung', '04:00 – 20:30 WIB', '022-7814665'),
@@ -152,8 +154,32 @@ class _CounterListScreenState extends State<CounterListScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _loadStops();
+  }
+
+  Future<void> _loadStops() async {
+    try {
+      final res = await ApiClient().get('/stops');
+      final list = (res['data'] as List? ?? []).cast<Map<String, dynamic>>();
+      if (mounted && list.isNotEmpty) {
+        setState(() {
+          _apiCounters = list.map((s) {
+            final city = s['city']?.toString() ?? '-';
+            final typeLabel = s['stop_type'] == 'pickup' ? 'Titik Naik' : 'Titik Turun';
+            final brand = city.contains('Sumedang') || city.contains('Cikarang') || city.contains('Bekasi') ? 'CBU' : 'MGI';
+            return (brand, s['stop_name']?.toString() ?? '-', '$typeLabel • $city', '04:00 – 22:00 WIB', '0811-2233-4455');
+          }).toList();
+        });
+      }
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final filtered = _counters.where((c) => _brandFilter == 'Semua' || c.$1 == _brandFilter).toList();
+    final source = _apiCounters.isNotEmpty ? _apiCounters : _counters;
+    final filtered = source.where((c) => _brandFilter == 'Semua' || c.$1 == _brandFilter).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,

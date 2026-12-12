@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../auth/auth_state.dart';
+import '../network/api_client.dart';
 import '../theme/app_colors.dart';
 
 void showMcbuAlert(
@@ -167,49 +169,89 @@ class McbuAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const items = [
-      ('Pembayaran Berhasil', 'Tiket CBU-20261209-8F2A (Bandung → Bogor) sudah lunas.', 'Baru saja'),
-      ('Pengingat Keberangkatan', 'Bus MGI-01 berangkat pukul 06:00 WIB dari Term. Leuwipanjang.', '1 jam lalu'),
-      ('Promo Akhir Pekan', 'Nikmati tarif hemat rute Sumedang → Kp. Rambutan.', 'Kemarin'),
-    ];
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
 
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<Map<String, dynamic>> _items = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final api = ApiClient()..setToken(authState.token);
+      final res = await api.get('/notifications');
+      final list = (res['data'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      if (mounted) setState(() => _items = list);
+    } catch (_) {
+      // Abaikan jika offline
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const McbuAppBar(title: 'Notifikasi', showNotification: false),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (_, i) {
-          final (title, body, time) = items[i];
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
-                    Text(time, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
-              ],
-            ),
-          );
-        },
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _items.isEmpty
+                ? ListView(
+                    children: const [
+                      SizedBox(height: 120),
+                      Center(child: Text('Belum ada notifikasi.', style: TextStyle(color: AppColors.textSecondary))),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final item = _items[i];
+                      final title = item['title']?.toString() ?? '-';
+                      final body = item['body']?.toString() ?? '';
+                      final time = item['time']?.toString() ?? '';
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(time, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
       ),
     );
   }

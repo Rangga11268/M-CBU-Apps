@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../core/auth/auth_state.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 
@@ -34,15 +36,37 @@ class _CrewCheckInScreenState extends State<CrewCheckInScreen> {
     }
   }
 
-  void _verifyTicket() {
+  Future<void> _verifyTicket() async {
     final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) return;
-    setState(() {
-      _isError = false;
-      _statusMessage = 'Tiket $code valid — Check-in berhasil.';
-      _recentCheckIns.insert(0, (code, 'Penumpang Terverifikasi', 'Baru saja'));
-      _codeController.clear();
-    });
+
+    String passengerInfo = 'Penumpang Terverifikasi';
+    String statusMsg = 'Tiket $code valid — Check-in berhasil.';
+
+    try {
+      final api = ApiClient()..setToken(authState.token);
+      final res = await api.post('/crew/check-in', {'booking_code': code});
+      final data = res['data'] as Map<String, dynamic>?;
+      final name = data?['passenger_name']?.toString() ?? data?['user_name']?.toString();
+      final seats = (data?['seats'] as List?)?.join(', ');
+      if (name != null && name.isNotEmpty) {
+        passengerInfo = seats != null && seats.isNotEmpty ? '$name ($seats)' : name;
+      }
+      if (!mounted) return;
+      setState(() {
+        _isError = false;
+        _statusMessage = 'Tiket $code valid ($passengerInfo) — Check-in berhasil.';
+        _recentCheckIns.insert(0, (code, passengerInfo, 'Baru saja'));
+        _codeController.clear();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      setState(() {
+        _isError = true;
+        _statusMessage = msg.isNotEmpty ? msg : 'Tiket $code tidak valid atau sudah pernah digunakan.';
+      });
+    }
   }
 
   @override

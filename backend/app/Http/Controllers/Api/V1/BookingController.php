@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingSeat;
 use App\Models\Payment;
+use App\Models\Promo;
 use App\Models\Schedule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class BookingController extends Controller
             'pickup_stop_id' => ['required', 'integer', 'exists:route_stops,id'],
             'dropoff_stop_id' => ['required', 'integer', 'exists:route_stops,id'],
             'payment_method' => ['nullable', 'string', 'in:qris,va_bca,va_mandiri,va_bri'],
+            'promo_code' => ['nullable', 'string', 'max:30'],
             'seats' => ['required', 'array', 'min:1', 'max:4'],
             'seats.*.seat_number' => ['required', 'string', 'max:10'],
             'seats.*.passenger_name' => ['required', 'string', 'max:120'],
@@ -66,7 +68,18 @@ class BookingController extends Controller
                 ], 409);
             }
 
-            $totalAmount = $schedule->price * count($validated['seats']);
+            $baseAmount = $schedule->price * count($validated['seats']);
+            $discountAmount = 0;
+            if (! empty($validated['promo_code'])) {
+                $promo = Promo::where('code', strtoupper(trim($validated['promo_code'])))
+                    ->where('is_active', true)
+                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                    ->first();
+                if ($promo) {
+                    $discountAmount = (int) round($baseAmount * ($promo->discount_percent / 100));
+                }
+            }
+            $totalAmount = max(0, $baseAmount - $discountAmount);
             $bookingCode = 'CBU-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
 
             $booking = Booking::create([

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/auth/auth_state.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../tickets/tickets_screen.dart';
 import '../../core/widgets/mcbu_app_bar.dart';
 import '../tickets/tickets_screen.dart';
 
@@ -119,6 +121,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           'pickup_stop_id': pickupId,
           'dropoff_stop_id': dropoffId,
           'payment_method': methodKey,
+          if (_discount > 0 && _promoCtrl.text.trim().isNotEmpty)
+            'promo_code': _promoCtrl.text.trim().toUpperCase(),
           'seats': widget.seats
               .map((s) => {
                     'seat_number': s,
@@ -129,8 +133,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               .toList(),
         });
         final code = res['data']?['booking_code']?.toString();
-        if (code != null) {
-          await api.post('/bookings/$code/simulate-pay', {});
+        final serverTotal = (res['data']?['total_amount'] as num?)?.toInt() ?? 0;
+        if (code != null && mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => PaymentWaitingScreen(
+                bookingCode: code,
+                totalAmount: serverTotal,
+                paymentMethod: _paymentMethod,
+                seats: widget.seats,
+              ),
+            ),
+          );
+          return;
         }
       }
     } catch (_) {}
@@ -449,6 +464,172 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             child: const Text('Bayar Sekarang', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class PaymentWaitingScreen extends StatefulWidget {
+  const PaymentWaitingScreen({
+    super.key,
+    required this.bookingCode,
+    required this.totalAmount,
+    required this.paymentMethod,
+    required this.seats,
+  });
+
+  final String bookingCode;
+  final int totalAmount;
+  final String paymentMethod;
+  final List<String> seats;
+
+  @override
+  State<PaymentWaitingScreen> createState() => _PaymentWaitingScreenState();
+}
+
+class _PaymentWaitingScreenState extends State<PaymentWaitingScreen> {
+  int _remainingSeconds = 15 * 60;
+  Timer? _timer;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_remainingSeconds <= 0) {
+        _timer?.cancel();
+        return;
+      }
+      if (mounted) setState(() => _remainingSeconds--);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _formattedCountdown {
+    final m = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final s = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  Future<void> _confirmPayment() async {
+    setState(() => _submitting = true);
+    try {
+      final api = ApiClient()..setToken(authState.token);
+      await api.post('/bookings/${widget.bookingCode}/simulate-pay', {});
+    } catch (_) {}
+
+    if (!mounted) return;
+    ticketsRefreshTick.value++;
+    setState(() => _submitting = false);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(color: Color(0xFFE8F5E9), shape: BoxShape.circle),
+                child: const Icon(Icons.check_circle_rounded, color: Color(0xFF0B4F36), size: 40),
+              ),
+              const SizedBox(height: 16),
+              const Text('Pembayaran Berhasil', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text(
+                'Tiket ${widget.bookingCode} (${widget.seats.join(', ')}) sudah aktif. Tunjukkan QR Code saat naik bus.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    Navigator.of(context).popUntil((r) => r.isFirst);
+                  },
+                  child: const Text('Selesai'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0B4F36),
+        foregroundColor: Colors.white,
+        title: const Text('Menunggu Pembayaran'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFF6B922)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Selesaikan pembayaran dalam', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(_formattedCountdown, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFB45309))),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Kode Booking: ${widget.bookingCode}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 8),
+                    Text('Metode: ${widget.paymentMethod}'),
+                    Text('Kursi: ${widget.seats.join(', ')}'),
+                    const Divider(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Total Tagihan', style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text('Rp${widget.totalAmount}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0B4F36))),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Spacer(),
+            FilledButton(
+              onPressed: _submitting ? null : _confirmPayment,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1D4ED8),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(_submitting ? 'Memproses...' : 'Saya Sudah Bayar', style: const TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ],
         ),
       ),
     );

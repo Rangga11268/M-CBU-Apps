@@ -33,6 +33,68 @@ class ScheduleController extends Controller
         return response()->json(['data' => $promos]);
     }
 
+    public function stops(): JsonResponse
+    {
+        $stops = \App\Models\RouteStop::with('route:id,origin_city,destination_city,is_active')
+            ->whereHas('route', fn ($q) => $q->where('is_active', true))
+            ->orderBy('stop_name')
+            ->get()
+            ->unique('stop_name')
+            ->values()
+            ->map(fn ($s) => [
+                'id' => $s->id,
+                'stop_name' => $s->stop_name,
+                'stop_type' => $s->stop_type,
+                'city' => $s->stop_type === 'pickup' ? $s->route->origin_city : $s->route->destination_city,
+            ]);
+
+        return response()->json(['data' => $stops]);
+    }
+
+    public function notifications(Request $request): JsonResponse
+    {
+        $items = [];
+
+        if ($user = $request->user('sanctum')) {
+            $bookings = \App\Models\Booking::with('schedule.route')
+                ->where('user_id', $user->id)
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            foreach ($bookings as $b) {
+                $route = ($b->schedule?->route?->origin_city ?? '') . ' → ' . ($b->schedule?->route?->destination_city ?? '');
+                $title = match ($b->status) {
+                    'pending_payment' => 'Menunggu Pembayaran',
+                    'paid' => 'E-Tiket Siap Digunakan',
+                    'checked_in' => 'Check-in Berhasil',
+                    'cancelled' => 'Pesanan Dibatalkan',
+                    default => 'Pesanan Kadaluwarsa',
+                };
+                $items[] = [
+                    'id' => 'booking-' . $b->id,
+                    'type' => 'booking',
+                    'title' => "$title ({$b->booking_code})",
+                    'body' => "Rute $route • Total Rp" . number_format($b->total_amount, 0, ',', '.'),
+                    'time' => $b->updated_at?->diffForHumans() ?? 'Baru saja',
+                ];
+            }
+        }
+
+        $promos = Promo::where('is_active', true)->latest()->limit(3)->get();
+        foreach ($promos as $p) {
+            $items[] = [
+                'id' => 'promo-' . $p->id,
+                'type' => 'promo',
+                'title' => "Promo {$p->code}: {$p->title}",
+                'body' => $p->subtitle,
+                'time' => $p->created_at?->diffForHumans() ?? 'Aktif',
+            ];
+        }
+
+        return response()->json(['data' => $items]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $request->validate([
