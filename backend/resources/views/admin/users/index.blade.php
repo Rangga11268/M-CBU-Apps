@@ -37,19 +37,17 @@
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex gap-2">
             @if($role)<input type="hidden" name="role" value="{{ $role }}">@endif
-            <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm" placeholder="Cari nama, email, HP...">
-            <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
+            <input type="text" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, HP...">
+            <button type="submit" class="btn btn-outline-primary">Cari</button>
         </form>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="btn-group btn-group-sm" role="group">
+            <div class="btn-group" role="group">
                 <a href="{{ route('admin.users.index') }}" class="btn {{ !$role ? 'btn-dark' : 'btn-light border text-secondary' }}">Semua</a>
                 <a href="{{ route('admin.users.index', ['role' => 'crew']) }}" class="btn {{ $role === 'crew' ? 'btn-dark' : 'btn-light border text-secondary' }}">Kru</a>
                 <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="btn {{ $role === 'admin' ? 'btn-dark' : 'btn-light border text-secondary' }}">Staff Web</a>
                 <a href="{{ route('admin.users.index', ['role' => 'passenger']) }}" class="btn {{ $role === 'passenger' ? 'btn-dark' : 'btn-light border text-secondary' }}">Penumpang</a>
             </div>
-            <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-primary">
-                <i class="ti ti-plus me-1"></i> Tambah Akun
-            </a>
+            <a href="{{ route('admin.users.create') }}" class="btn btn-amber">+ Tambah Akun</a>
         </div>
     </div>
     <div class="table-responsive">
