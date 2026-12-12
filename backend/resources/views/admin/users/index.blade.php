@@ -41,11 +41,11 @@
             <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
         </form>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="btn-group btn-group-sm">
-                <a href="{{ route('admin.users.index') }}" class="btn {{ !$role ? 'btn-primary' : 'btn-outline-secondary' }}">Semua</a>
-                <a href="{{ route('admin.users.index', ['role' => 'crew']) }}" class="btn {{ $role === 'crew' ? 'btn-primary' : 'btn-outline-secondary' }}">Kru</a>
-                <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="btn {{ $role === 'admin' ? 'btn-primary' : 'btn-outline-secondary' }}">Staff Web</a>
-                <a href="{{ route('admin.users.index', ['role' => 'passenger']) }}" class="btn {{ $role === 'passenger' ? 'btn-primary' : 'btn-outline-secondary' }}">Penumpang</a>
+            <div class="btn-group btn-group-sm" role="group">
+                <a href="{{ route('admin.users.index') }}" class="btn {{ !$role ? 'btn-dark' : 'btn-light border text-secondary' }}">Semua</a>
+                <a href="{{ route('admin.users.index', ['role' => 'crew']) }}" class="btn {{ $role === 'crew' ? 'btn-dark' : 'btn-light border text-secondary' }}">Kru</a>
+                <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="btn {{ $role === 'admin' ? 'btn-dark' : 'btn-light border text-secondary' }}">Staff Web</a>
+                <a href="{{ route('admin.users.index', ['role' => 'passenger']) }}" class="btn {{ $role === 'passenger' ? 'btn-dark' : 'btn-light border text-secondary' }}">Penumpang</a>
             </div>
             <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-primary">
                 <i class="ti ti-plus me-1"></i> Tambah Akun
