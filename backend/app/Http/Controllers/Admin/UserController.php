@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
@@ -103,5 +104,80 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', 'Akun pengguna berhasil dihapus.');
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $role = $request->query('role');
+        $search = trim((string) $request->query('q', ''));
+
+        $users = User::query()
+            ->when($role, fn ($q) => $q->where('role', $role))
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
+                $sub->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            }))
+            ->latest()
+            ->get();
+
+        $filename = 'data-pengguna-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($users) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['name', 'email', 'phone', 'role']);
+            foreach ($users as $u) {
+                fputcsv($out, [$u->name, $u->email, $u->phone ?? '', $u->role]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    public function importCsv(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        if (!$handle) {
+            return back()->with('error', 'Gagal membaca file CSV.');
+        }
+
+        $header = fgetcsv($handle);
+        $imported = 0;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($row) < 2) {
+                continue;
+            }
+            $name = trim((string) ($row[0] ?? ''));
+            $email = trim((string) ($row[1] ?? ''));
+            $phone = trim((string) ($row[2] ?? ''));
+            $role = in_array(trim((string) ($row[3] ?? '')), ['admin', 'crew', 'passenger'], true)
+                ? trim((string) $row[3])
+                : 'passenger';
+            $password = trim((string) ($row[4] ?? '')) ?: 'mcbu12345';
+
+            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                continue;
+            }
+
+            User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'phone' => $phone !== '' ? $phone : null,
+                    'role' => $role,
+                    'password' => Hash::make($password),
+                    'email_verified_at' => now(),
+                ]
+            );
+            $imported++;
+        }
+
+        fclose($handle);
+
+        return redirect()->route('admin.users.index')->with('success', "{$imported} data pengguna berhasil diimpor.");
     }
 }

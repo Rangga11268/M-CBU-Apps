@@ -47,6 +47,12 @@
                 <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="btn {{ $role === 'admin' ? 'btn-dark' : 'btn-light border text-secondary' }}">Staff Web</a>
                 <a href="{{ route('admin.users.index', ['role' => 'passenger']) }}" class="btn {{ $role === 'passenger' ? 'btn-dark' : 'btn-light border text-secondary' }}">Penumpang</a>
             </div>
+            <a href="{{ route('admin.users.export', ['role' => $role, 'q' => $search]) }}" class="btn btn-outline-success">
+                <i class="ti ti-download me-1"></i> Export CSV
+            </a>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importUsersModal">
+                <i class="ti ti-upload me-1"></i> Import CSV
+            </button>
             <a href="{{ route('admin.users.create') }}" class="btn btn-amber">+ Tambah Akun</a>
         </div>
     </div>
@@ -100,5 +106,32 @@
     @if($users->hasPages())
     <div class="card-footer">{{ $users->links() }}</div>
     @endif
+</div>
+
+<div class="modal fade" id="importUsersModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">Import Data Pengguna (CSV)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Pilih File CSV</label>
+                    <input type="file" name="file" accept=".csv,text/csv" class="form-control" required>
+                </div>
+                <div class="alert alert-info mb-0 small">
+                    <div class="fw-bold mb-1">Format Kolom CSV (baris pertama header):</div>
+                    <code>name,email,phone,role,password</code>
+                    <div class="mt-1">Role: <code>crew</code>, <code>admin</code>, atau <code>passenger</code>. Jika password kosong, otomatis diisi <code>mcbu12345</code>.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Import Sekarang</button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
