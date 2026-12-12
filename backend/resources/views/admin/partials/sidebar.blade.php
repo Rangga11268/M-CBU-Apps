@@ -9,10 +9,13 @@
         color: #fff;
     }
     #sidebar-menu .nav-item.active .nav-link {
-        background: rgba(255, 255, 255, 0.16);
-        color: #fff;
+        background: #ffffff;
+        color: #064e3b;
         font-weight: 600;
-        border-left: 3px solid #f59f00;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    #sidebar-menu .nav-item.active .nav-link .nav-link-icon {
+        color: #064e3b;
     }
 </style>
 <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark" data-bs-theme="dark">
