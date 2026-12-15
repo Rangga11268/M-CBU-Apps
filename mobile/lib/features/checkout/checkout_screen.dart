@@ -107,7 +107,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final schedulesRes = await api.get('/schedules');
       final schedules = (schedulesRes['data'] as List? ?? []);
       if (schedules.isNotEmpty) {
-        final scheduleId = schedules.first['id'];
+        final routePart = widget.routeTitle.split('(').first.trim();
+        final cities = routePart.split('→').map((e) => e.trim().toLowerCase()).toList();
+        final matched = schedules.cast<Map>().where((s) {
+          final r = s['route'] as Map?;
+          if (r == null || cities.length < 2) return false;
+          final o = (r['origin_city']?.toString() ?? '').toLowerCase();
+          final d = (r['destination_city']?.toString() ?? '').toLowerCase();
+          return o.contains(cities[0]) && d.contains(cities[1]);
+        }).firstOrNull;
+        final scheduleId = (matched ?? schedules.first)['id'];
         final seatsRes = await api.get('/schedules/$scheduleId/seats');
         final stops = (seatsRes['stops'] as List? ?? []);
         final pickupId = stops.firstWhere((s) => s['stop_type'] == 'pickup', orElse: () => {'id': 1})['id'];
